@@ -293,6 +293,6 @@ This project is licensed under the MIT License - see the [LICENSE](https://githu
 
 ---
 
-**Last Updated**: January 2025  
-**Maintained By**: Ryan Sandler  
+**Last Updated**: January 2026 
+**Maintained By**: Sandler73 
 **Project Status**: Active Development
