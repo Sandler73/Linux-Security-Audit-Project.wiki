@@ -24,14 +24,14 @@ The Linux Security Audit Project includes eight specialized security modules, ea
 
 | Module | Version | Checks | Focus Area | Target Audience |
 |--------|---------|--------|------------|-----------------|
-| **Core** | 1.1 | 150+ | Baseline security, OS-specific best practices | All environments |
-| **CIS** | 2.1 | 200+ | CIS Benchmarks compliance | All environments, compliance |
-| **CISA** | 2.1 | 140+ | Critical infrastructure protection | Government, critical infrastructure |
-| **ENISA** | 1.1 | 135+ | EU cybersecurity guidelines | European organizations |
-| **ISO27001** | 1.1 | 145+ | Information security management | Compliance, enterprise |
-| **NIST** | 2.1 | 160+ | NIST frameworks and controls | Government, compliance, enterprise |
-| **NSA** | 2.1 | 155+ | Advanced security hardening | Defense, high-security environments |
-| **STIG** | 2.1 | 180+ | DoD security requirements | Government, defense, contractors |
+| **Core** | 1.1 | 153 | Baseline security, OS-specific best practices | All environments |
+| **CIS** | 2.1 | 212 | CIS Benchmarks compliance | All environments, compliance |
+| **CISA** | 2.1 | 147 | Critical infrastructure protection | Government, critical infrastructure |
+| **ENISA** | 1.1 | 97 | EU cybersecurity guidelines | European organizations |
+| **ISO27001** | 1.1 | 115 | Information security management | Compliance, enterprise |
+| **NIST** | 2.1 | 172 | NIST frameworks and controls | Government, compliance, enterprise |
+| **NSA** | 2.1 | 144 | Advanced security hardening | Defense, high-security environments |
+| **STIG** | 2.1 | 167 | DoD security requirements | Government, defense, contractors |
 
 ### Module Selection Guidance
 
@@ -54,9 +54,9 @@ The Linux Security Audit Project includes eight specialized security modules, ea
 ### Overview
 
 **Module Name**: `Core`  
-**Version**: 1.1  
-**File**: `module_core.py`  
-**Check Count**: 150+  
+**Version**: 2.0  
+**File**: `modules/module_core.py`  
+**Check Count**: 153  
 **Standards**: Industry best practices, vendor security guides
 
 ### Description
@@ -265,9 +265,9 @@ The Core module provides remediation commands for:
 ### Overview
 
 **Module Name**: `CIS`  
-**Version**: 2.1  
-**File**: `module_cis.py`  
-**Check Count**: 200+  
+**Version**: 2.0  
+**File**: `modules/module_cis.py`  
+**Check Count**: 212  
 **Standards**: CIS Benchmarks for Linux
 
 ### Description
@@ -515,9 +515,9 @@ This module implements checks from both levels, allowing organizations to assess
 ### Overview
 
 **Module Name**: `CISA`  
-**Version**: 2.1  
-**File**: `module_cisa.py`  
-**Check Count**: 140+  
+**Version**: 2.0  
+**File**: `modules/module_cisa.py`  
+**Check Count**: 147  
 **Standards**: CISA BODs, Emergency Directives, Security Advisories
 
 ### Description
@@ -691,9 +691,9 @@ sudo python3 linux_security_audit.py -m CISA -o cisa-compliance-$(date +%Y%m%d).
 ### Overview
 
 **Module Name**: `ENISA`  
-**Version**: 1.1  
-**File**: `module_enisa.py`  
-**Check Count**: 135+  
+**Version**: 2.0  
+**File**: `modules/module_enisa.py`  
+**Check Count**: 97  
 **Standards**: ENISA Cybersecurity Guidelines, EU Regulations
 
 ### Description
@@ -896,9 +896,9 @@ sudo python3 linux_security_audit.py -m ENISA -o enisa-gdpr-$(date +%Y%m%d).html
 ### Overview
 
 **Module Name**: `ISO27001`  
-**Version**: 1.1  
-**File**: `module_iso27001.py`  
-**Check Count**: 145+  
+**Version**: 2.0  
+**File**: `modules/module_iso27001.py`  
+**Check Count**: 115  
 **Standards**: ISO/IEC 27001:2022, ISO/IEC 27002:2022
 
 ### Description
@@ -1130,9 +1130,9 @@ sudo python3 linux_security_audit.py -m ISO27001 -o iso27001-compliance-$(date +
 ### Overview
 
 **Module Name**: `NIST`  
-**Version**: 2.1  
-**File**: `module_nist.py`  
-**Check Count**: 160+  
+**Version**: 2.0  
+**File**: `modules/module_nist.py`  
+**Check Count**: 172  
 **Standards**: NIST 800-53 Rev 5, NIST CSF 2.0, NIST 800-171 Rev 2
 
 ### Description
@@ -1408,9 +1408,9 @@ sudo python3 linux_security_audit.py -m NIST -o nist-csf-$(date +%Y%m%d).html
 ### Overview
 
 **Module Name**: `NSA`  
-**Version**: 2.1  
-**File**: `module_nsa.py`  
-**Check Count**: 155+  
+**Version**: 2.0  
+**File**: `modules/module_nsa.py`  
+**Check Count**: 144  
 **Standards**: NSA Cybersecurity Guidance, SELinux
 
 ### Description
@@ -1567,9 +1567,9 @@ sudo python3 linux_security_audit.py -m NSA -o nsa-hardening-$(date +%Y%m%d).htm
 ### Overview
 
 **Module Name**: `STIG`  
-**Version**: 2.1  
-**File**: `module_stig.py`  
-**Check Count**: 180+  
+**Version**: 2.0  
+**File**: `modules/module_stig.py`  
+**Check Count**: 167  
 **Standards**: DISA STIGs, DoD 8500 series
 
 ### Description
@@ -1939,7 +1939,7 @@ except Exception as e:
 
 ### Module Development Process
 
-1. **Create Module File**: `module_custom.py` in project directory
+1. **Create Module File**: `modules/module_custom.py` in the `modules/` directory
 2. **Implement Required Interface**: `run_module(shared_data)` function
 3. **Define Check Functions**: Individual security checks
 4. **Return AuditResult Objects**: Properly formatted results
@@ -2060,7 +2060,7 @@ if __name__ == "__main__":
 
 ### Best Practices for Module Development
 
-1. **Follow Naming Convention**: `module_name.py` where name is lowercase
+1. **Follow Naming Convention**: `modules/module_name.py` where name is lowercase
 2. **Implement `run_module()`**: Required function signature
 3. **Return AuditResult Objects**: Consistent data structure
 4. **Handle Errors Gracefully**: Use try/except blocks
