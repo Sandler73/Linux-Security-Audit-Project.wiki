@@ -14,13 +14,13 @@ This guide will help you get the Linux Security Audit Project up and running in 
 
 ### Prerequisites Check
 
-Before installing, verify you have Python 3.6 or higher:
+Before installing, verify you have Python 3.7 or higher:
 
 ```bash
 python3 --version
 ```
 
-Expected output: `Python 3.6.0` or higher
+Expected output: `Python 3.7.0` or higher
 
 ### Download the Project
 
@@ -55,9 +55,10 @@ chmod +x linux_security_audit.py
 
 ### Verify Installation
 
-Check that all modules are detected:
+Check that the directory structure and modules are detected:
 
 ```bash
+ls modules/ shared_components/
 python3 linux_security_audit.py --list-modules
 ```
 
@@ -433,7 +434,7 @@ google-chrome Security-Audit-Report-*.html
 # or copy to a system with a browser
 ```
 
-### Issue: "Python 3.6+ required"
+### Issue: "Python 3.7+ required"
 
 **Cause**: System has older Python version  
 **Solution**: Upgrade Python or use a newer distribution:
