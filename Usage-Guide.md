@@ -28,6 +28,14 @@ python3 linux_security_audit.py [OPTIONS]
 | `--output-format` | `-f` | Output format (HTML/CSV/JSON/XML/Console) | `HTML` |
 | `--output-path` | `-o` | Path for output file | Auto-generated |
 | `--list-modules` | | List all available modules and exit | |
+| `--parallel` | | Execute modules in parallel | |
+| `--workers` | | Number of parallel workers | Auto |
+| `--profile` | | Display performance statistics | |
+| `--log-level` | | Set logging level (DEBUG/INFO/WARNING/ERROR/CRITICAL) | `INFO` |
+| `--log-file` | | Custom log file path | Auto (`logs/`) |
+| `--json-log` | | Enable JSON-structured log output | |
+| `--verbose` | `-v` | Enable verbose console output | |
+| `--quiet` | `-q` | Suppress non-essential console output | |
 | `--remediate` | | Interactively remediate failed checks | |
 | `--remediate-fail` | | Remediate only FAIL status issues | |
 | `--remediate-warning` | | Remediate only WARNING status issues | |
@@ -93,7 +101,7 @@ sudo python3 linux_security_audit.py -m NIST
 
 **Use Case**: Focused assessment on specific framework  
 **Time**: 20-45 seconds per module  
-**Checks**: 130-200 per module
+**Checks**: 97-212 per module
 
 #### Run Multiple Specific Modules
 
