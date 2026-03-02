@@ -18,7 +18,7 @@ This guide provides comprehensive information for developers who want to contrib
 ### Prerequisites
 
 **Required Knowledge**:
-- Python 3.6+ programming
+- Python 3.7+ programming
 - Linux system administration
 - Security concepts and standards
 - Command-line proficiency
@@ -27,7 +27,8 @@ This guide provides comprehensive information for developers who want to contrib
 **Recommended Knowledge**:
 - Security frameworks (CIS, NIST, etc.)
 - Linux security mechanisms (SELinux, AppArmor)
-- Shell scripting
+- The shared_components/audit_common.py caching and utility API
+- Shell scripting and /proc filesystem
 - Regular expressions
 - JSON/XML data formats
 
@@ -35,7 +36,7 @@ This guide provides comprehensive information for developers who want to contrib
 
 **Essential Tools**:
 ```bash
-# Python 3.6+
+# Python 3.7+
 python3 --version
 
 # Git
@@ -99,22 +100,25 @@ python3 linux_security_audit.py -m Core -f Console
 ```
 Linux-Security-Audit-Project/
 ├── linux_security_audit.py      # Main orchestrator
-├── module_core.py                # Core security module
-├── module_cis.py                 # CIS Benchmarks module
-├── module_cisa.py                # CISA guidance module
-├── module_enisa.py               # ENISA guidelines module
-├── module_iso27001.py            # ISO 27001 controls module
-├── module_nist.py                # NIST frameworks module
-├── module_nsa.py                 # NSA security module
-├── module_stig.py                # DISA STIG module
-├── README.md                     # Main documentation
-├── LICENSE                       # MIT License
-├── CHANGELOG.md                  # Version history
-├── SECURITY.md                   # Security policy
-├── .gitignore                    # Git ignore rules
-└── .github/                      # GitHub-specific files
-    ├── workflows/                # CI/CD workflows
-    └── ISSUE_TEMPLATE/           # Issue templates
+├── modules/                      # Security framework modules
+│   ├── module_core.py            # Core security module
+│   ├── module_cis.py             # CIS Benchmarks module
+│   ├── module_cisa.py            # CISA guidance module
+│   ├── module_enisa.py           # ENISA guidelines module
+│   ├── module_iso27001.py        # ISO 27001 controls module
+│   ├── module_nist.py            # NIST frameworks module
+│   ├── module_nsa.py             # NSA security module
+│   └── module_stig.py            # DISA STIG module
+├── shared_components/            # Shared library
+│   └── audit_common.py          # Caching, /proc reads, utilities
+├── logs/                         # Log files (auto-created)
+├── reports/                      # Report files (auto-created)
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+├── SECURITY.md
+├── CONTRIBUTING.md
+└── .gitignore
 ```
 
 ### Environment Variables
@@ -331,7 +335,7 @@ def get_available_modules() -> Dict[str, Any]:
 
 ### Module Template
 
-**File**: `module_custom.py`
+**File**: `modules/module_custom.py`
 
 ```python
 #!/usr/bin/env python3
