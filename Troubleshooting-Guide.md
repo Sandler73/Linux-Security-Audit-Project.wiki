@@ -21,19 +21,19 @@ When encountering issues, start with these basic diagnostic steps:
 ### 1. Verify Prerequisites
 
 ```bash
-# Check Python version (requires 3.6+)
+# Check Python version (requires 3.7+)
 python3 --version
 
-# Expected: Python 3.6.0 or higher
+# Expected: Python 3.7.0 or higher
 ```
 
 ### 2. Verify File Integrity
 
 ```bash
 # Check all module files exist
-ls -l module_*.py
+ls -l modules/module_*.py shared_components/audit_common.py
 
-# Expected: 8 module files (core, cis, cisa, enisa, iso27001, nist, nsa, stig)
+# Expected: 8 module files in modules/ and audit_common.py in shared_components/
 ```
 
 ### 3. Test Basic Execution
@@ -50,9 +50,10 @@ python3 linux_security_audit.py -m Core -f Console
 
 ```bash
 # Run with full error output
-python3 linux_security_audit.py -m Core 2>&1 | tee debug.log
+python3 linux_security_audit.py -m Core --verbose --log-level DEBUG 2>&1 | tee debug.log
 
-# Review debug.log for specific errors
+# Check logs/ directory for structured log file
+# Review debug.log and log file for specific errors
 ```
 
 ## Common Issues
