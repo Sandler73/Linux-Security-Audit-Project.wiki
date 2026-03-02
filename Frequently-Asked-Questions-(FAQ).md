@@ -20,9 +20,12 @@ This page answers common questions about the Linux Security Audit Project, its c
 The Linux Security Audit Project is a comprehensive, modular security assessment framework for Linux systems. It audits systems against multiple security frameworks including CIS Benchmarks, NIST standards, DISA STIGs, and more, providing detailed reports and automated remediation capabilities.
 
 **Key Features**:
-- 8 security framework modules (1000+ total checks)
-- Interactive HTML reports with filtering and search
-- Multiple output formats (HTML, CSV, JSON, XML, Console)
+- 8 security framework modules (1,207 validated checks)
+- Compliance scoring (weighted, simple, severity-adjusted) with pass/fail thresholds
+- Interactive HTML reports with 18+ features (dashboard filtering, export, compliance overview)
+- Performance engine: shared caching (~50% hit rate), parallel execution, /proc reads
+- Structured logging with configurable levels and JSON output
+- Multiple output formats (HTML, CSV, JSON, XML, Console) with companion JSON
 - Automated and selective remediation
 - Privilege-aware execution (works with or without root)
 
@@ -100,7 +103,7 @@ Yes, completely free and open source under the MIT License. You can:
 
 **Minimum Requirements**:
 - **OS**: Linux (any modern distribution)
-- **Python**: Version 3.6 or higher
+- **Python**: Version 3.7 or higher
 - **Disk**: 100 MB free space
 - **Memory**: 512 MB RAM (1 GB recommended)
 - **Privileges**: Root/sudo recommended (not required)
@@ -118,7 +121,7 @@ Yes, completely free and open source under the MIT License. You can:
 **No external dependencies**:
 - No pip install needed
 - No third-party packages required
-- Works out-of-the-box with Python 3.6+
+- Works out-of-the-box with Python 3.7+
 
 **Optional packages** (only if you want to check for their presence):
 - Security tools: `auditd`, `aide`, `fail2ban`, `rkhunter`
@@ -385,7 +388,7 @@ sudo python3 linux_security_audit.py -f CSV -o report.csv
 **Yes**. The tool is designed for extensibility.
 
 **Process**:
-1. Create new module file: `module_custom.py`
+1. Create new module file: `modules/module_custom.py`
 2. Implement required interface: `run_module(shared_data)`
 3. Add your security checks
 4. Place in project directory
@@ -402,9 +405,9 @@ sudo python3 linux_security_audit.py -f CSV -o report.csv
 | Status | Meaning | Action Required | Priority |
 |--------|---------|-----------------|----------|
 | **Pass** | Check passed | None | ✅ Good |
-| **Fail** | Security issue detected | **Yes - Fix** | 🔴 High |
-| **Warning** | Potential concern | Review and consider | 🟡 Medium |
-| **Info** | Informational | Awareness only | 🔵 Low |
+| **Fail** | Security issue detected | **Yes - Fix** | ðŸ”´ High |
+| **Warning** | Potential concern | Review and consider | ðŸŸ¡ Medium |
+| **Info** | Informational | Awareness only | ðŸ”µ Low |
 | **Error** | Check couldn't run | Investigate | ⚪ Variable |
 
 **Detailed Explanation**: See [Output Reference](Output-Reference#status-codes)
@@ -708,7 +711,7 @@ sudo python3 linux_security_audit.py -o report.html
 
 ### What Python version do I need?
 
-**Minimum**: Python 3.6
+**Minimum**: Python 3.7
 
 **Recommended**: Python 3.8+
 
@@ -717,14 +720,14 @@ sudo python3 linux_security_audit.py -o report.html
 python3 --version
 ```
 
-**Why Python 3.6+**:
+**Why Python 3.7+**:
 - Uses f-strings (3.6+)
 - Uses dataclasses (3.7+ or backport)
 - Type hints
 - Modern standard library features
 
 **Compatibility**:
-- ✅ Python 3.6 (minimum)
+- ✅ Python 3.7 (minimum)
 - ✅ Python 3.7
 - ✅ Python 3.8
 - ✅ Python 3.9
