@@ -63,7 +63,16 @@ The Linux Security Audit Project supports five output formats, each designed for
 
 ### Overview
 
-The HTML report is a fully self-contained, interactive web page that can be opened in any modern browser. It includes embedded JavaScript for interactivity and CSS for styling.
+The HTML report is a fully self-contained, interactive web page. Completely rewritten in v2.0 with 18+ features:
+
+- Executive Dashboard (SVG donut chart, clickable segments)
+- Compliance Overview (weighted, simple, severity-adjusted scores)
+- Host Identification (hostname, IP addresses, OS)
+- Compliance Matrix, Remediation Priority ranking
+- Column Resizing, In-Column Filtering, Column Visibility toggles
+- Global Search (include/exclude), Multi-Format Export (CSV/Excel/JSON/XML/TXT)
+- Row Selection, Dark/Light Theme, Print CSS, Table of Contents
+- Garamond typography, full-width header, collapsible sections
 
 ### File Structure
 
@@ -101,7 +110,7 @@ Operating System:   Linux 5.15.0-91-generic
 Scan Date:          2025-01-07 14:30:22
 Execution Time:     0:03:45
 Modules Executed:   CIS, CISA, CORE, ENISA, ISO27001, NIST, NSA, STIG
-Script Version:     1.1
+Script Version:     2.0
 ```
 
 #### 2. Summary Statistics
@@ -882,7 +891,7 @@ Real-time terminal output with ANSI color coding for immediate visual feedback.
 [PASS]    Core - Password Policy: Password aging is configured
 [WARNING] Core - System Updates: Security updates available
 ...
-[+] Module CORE completed: 150 checks
+[+] Module CORE completed: 153 checks
 
 ====================================================================================================
                                  AUDIT SUMMARY
@@ -943,7 +952,7 @@ Duration:        0:03:45
 [PASS]    Core - OS Detection: Operating System identified
 [FAIL]    Core - SSH Security: Root login is enabled
 ...
-[+] Module CORE completed: 150 checks
+[+] Module CORE completed: 153 checks
 ```
 
 #### 5. Summary Statistics
@@ -1169,7 +1178,15 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Auto-Generated Filenames
 
-When no output path is specified, files are automatically named:
+When no output path is specified, files are saved to `reports/` with a companion JSON and log file in `logs/`:
+
+```
+reports/Security-Audit-Report-HOSTNAME-YYYYMMDD-HHMMSS.html
+reports/Security-Audit-Report-HOSTNAME-YYYYMMDD-HHMMSS.json  (companion)
+logs/Security-Audit-HOSTNAME-YYYYMMDD-HHMMSS.log
+```
+
+The detailed naming pattern for report files:
 
 #### HTML
 `Security-Audit-Report-YYYYMMDD-HHMMSS.html`
