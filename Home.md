@@ -1,8 +1,8 @@
 # Linux Security Audit Project
 
-[![Version](https://img.shields.io/badge/version-1.1-blue.svg)](https://github.com/Sandler73/Linux-Security-Audit-Project)
+[![Version](https://img.shields.io/badge/version-2.0-blue.svg)](https://github.com/Sandler73/Linux-Security-Audit-Project)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.6+-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/)
 
 ## Overview
 
@@ -10,14 +10,18 @@ The Linux Security Audit Project is a comprehensive, modular security assessment
 
 ### Key Features
 
-- **Multi-Framework Support**: Audit against 8 different security frameworks (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG)
-- **Comprehensive Coverage**: 1000+ individual security checks across all modules
-- **Interactive HTML Reports**: Rich, filterable reports with dark/light themes, sorting, searching, and export capabilities
+- **Multi-Framework Support**: Audit against 8 security frameworks (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG)
+- **1,207 Validated Checks**: Comprehensive security coverage across all modules
+- **Compliance Scoring**: Weighted, simple, and severity-adjusted scores with configurable pass/fail thresholds
+- **Interactive HTML Reports**: 18+ features including SVG dashboard, clickable filters, column resizing, multi-format export, compliance overview
+- **Performance Engine**: Shared caching (~50% hit rate), parallel module execution, direct /proc reads
+- **Structured Logging**: Dual console/file output with configurable levels, JSON format, hostname-stamped log files
 - **Intelligent Remediation**: Interactive and automated remediation with safety confirmations and selective issue fixing
-- **Multi-Format Output**: HTML, CSV, JSON, XML, and Console output formats
+- **Multi-Format Output**: HTML, CSV, JSON, XML, Console with auto-generated companion JSON metadata
+- **IP Address Identification**: Paired host identification (hostname + OS + IPs) for SIEM attribution
 - **Privilege-Aware Execution**: Graceful degradation when running without root privileges
-- **Dynamic Module Discovery**: Automatic detection and validation of security modules
-- **OS-Aware Checks**: Distribution-specific security assessments for Debian, Ubuntu, RHEL, CentOS, Fedora, and more
+- **Dynamic Module Discovery**: Automatic detection and validation from `modules/` directory
+- **OS-Aware Checks**: Distribution-specific assessments for Debian, Red Hat, SUSE, and Arch families
 
 ## Quick Navigation
 
@@ -40,26 +44,37 @@ The Linux Security Audit Project is a comprehensive, modular security assessment
 ### Core Components
 
 #### Main Orchestrator (`linux_security_audit.py`)
-The central script that coordinates module execution, manages output generation, and handles remediation workflows. Features include:
-- Dynamic module discovery and validation
-- Privilege detection and requirement checking
-- Multi-format report generation (HTML, CSV, JSON, XML)
+The central script (3,486 lines) that coordinates module execution, manages output generation, and handles remediation workflows. Features include:
+- Dynamic module discovery from `modules/` directory with validation
+- Shared data cache initialization and distribution to modules
+- Parallel or sequential module execution with timing
+- Compliance scoring (simple, weighted, severity-adjusted)
+- IP address detection for host identification
+- Multi-format report generation to `reports/` directory
 - Interactive and automated remediation engine
-- Comprehensive error handling and logging
+- Structured logging to `logs/` directory
+
+#### Shared Components Library (`shared_components/audit_common.py`)
+A 2,195-line shared library providing performance infrastructure:
+- **Intelligent Caching**: File content and command output caching with ~50% hit rate
+- **OS Detection**: Distribution family identification (Debian, Red Hat, SUSE, Arch)
+- **Package Manager Abstraction**: Unified interface for apt, yum, dnf, zypper, pacman
+- **/proc Filesystem Reads**: Direct kernel parameter reads replacing subprocess calls
+- **Common Utilities**: Shared helper functions used across all modules
 
 #### Security Modules
 Eight specialized modules providing framework-specific security checks:
 
 | Module | Description | Checks | Standards |
 |--------|-------------|--------|-----------|
-| **Core** | Baseline security assessment | 150+ | Industry best practices, vendor security guides |
-| **CIS** | CIS Benchmarks compliance | 200+ | CIS Benchmarks for Linux |
-| **CISA** | CISA cybersecurity guidance | 140+ | CISA Known Exploited Vulnerabilities, Security Advisories |
-| **ENISA** | ENISA cybersecurity guidelines | 135+ | ENISA Good Practices, EU Cybersecurity Standards |
-| **ISO27001** | ISO/IEC 27001 controls | 145+ | ISO/IEC 27001:2013/2022 |
-| **NIST** | NIST security frameworks | 160+ | NIST 800-53, NIST CSF 2.0, NIST 800-171 |
-| **NSA** | NSA security hardening | 155+ | NSA Security Configuration Guides |
-| **STIG** | DISA STIG compliance | 180+ | Defense Information Systems Agency STIGs |
+| **Core** | Baseline security assessment | 153 | Industry best practices, vendor security guides |
+| **CIS** | CIS Benchmarks compliance | 212 | CIS Benchmarks for Linux |
+| **CISA** | CISA cybersecurity guidance | 147 | CISA Known Exploited Vulnerabilities, Security Advisories |
+| **ENISA** | ENISA cybersecurity guidelines | 97 | ENISA Good Practices, EU Cybersecurity Standards |
+| **ISO27001** | ISO/IEC 27001 controls | 115 | ISO/IEC 27001:2013/2022 |
+| **NIST** | NIST security frameworks | 172 | NIST 800-53, NIST CSF 2.0, NIST 800-171 |
+| **NSA** | NSA security hardening | 144 | NSA Security Configuration Guides |
+| **STIG** | DISA STIG compliance | 167 | Defense Information Systems Agency STIGs |
 
 ### Execution Modes
 
@@ -85,7 +100,7 @@ When run as a regular user:
 - **Other**: SUSE/openSUSE, Arch Linux (with varying module compatibility)
 
 ### Prerequisites
-- **Python**: Version 3.6 or higher
+- **Python**: Version 3.7 or higher (dataclasses required) (dataclasses required)
 - **Privileges**: Root/sudo access recommended for complete assessment and remediation
 - **Disk Space**: Minimum 100MB for reports and logs
 - **Memory**: Minimum 512MB RAM (1GB+ recommended for large audits)
@@ -145,12 +160,14 @@ sudo python3 linux_security_audit.py -f JSON -o api-feed.json
 ## Key Capabilities
 
 ### Reporting Features
-- **Interactive HTML Reports**: Sortable, filterable tables with search functionality
-- **Theme Support**: Dark and light themes with smooth transitions
-- **Export Options**: Export full reports or selected issues to JSON
-- **Statistics Dashboard**: Visual summary of security posture
-- **Remediation Commands**: Inline display of fix commands for each issue
-- **Module Categorization**: Results organized by security framework
+- **Interactive HTML Reports**: 18+ features: SVG donut, compliance matrix, remediation priority
+- **Dashboard Filtering**: Click donut segments, summary cards, or severity cards to filter all tables
+- **Compliance Scoring**: Weighted, simple, severity-adjusted scores with thresholds
+- **Theme Support**: Dark and light themes with CSS custom properties
+- **Export Options**: Per-module and global export to CSV, Excel, JSON, XML, TXT
+- **Column Controls**: Resizable columns, in-column filtering, column visibility toggles
+- **Global Search**: Include/exclude text search across all results
+- **Statistics Dashboard**: SVG donut chart, IP identification, compliance overview
 
 ### Remediation Modes
 - **Interactive Remediation**: Review and approve each fix individually
@@ -173,8 +190,9 @@ sudo python3 linux_security_audit.py -f JSON -o api-feed.json
 - Suitable for trending analysis and reporting
 
 #### JSON
-- Structured data format for API integration
-- Includes complete audit metadata and execution info
+- Structured data with complete audit metadata
+- Companion JSON auto-generated alongside all report formats
+- Includes compliance scores and host identification (hostname, OS, IPs)
 - Supports selective remediation workflows
 - SIEM and automation tool compatible
 
@@ -199,20 +217,21 @@ sudo python3 linux_security_audit.py -f JSON -o api-feed.json
 - Rollback guidance for failed remediations
 
 ### Data Handling
-- No sensitive data logged to console
-- File permissions set appropriately (600 for reports)
+- No sensitive data logged to console (use `--quiet` for minimal output)
+- File permissions: 600 for reports, 644 for logs
+- Structured logs in `logs/`, reports in `reports/` with hostname-stamped filenames
 - No external network calls (fully offline operation)
 - SUDO_USER detection for proper file ownership
 
 ## Performance Characteristics
 
 ### Execution Time
-- **Full Audit (All Modules)**: 2-5 minutes on typical systems
-- **Single Module**: 15-45 seconds depending on module
-- **Core Module Only**: 20-30 seconds
+- **Full Audit (Sequential)**: 60-120 seconds on typical systems
+- **Full Audit (Parallel, 4 workers)**: 30-60 seconds
+- **Single Module**: 5-15 seconds depending on module
 
 ### Resource Usage
-- **CPU**: Low to moderate (single-threaded execution)
+- **CPU**: Low to moderate; parallel mode uses multiple cores
 - **Memory**: 50-200MB depending on number of checks
 - **Disk I/O**: Minimal (mostly read operations)
 - **Network**: None (fully offline operation)
@@ -221,33 +240,40 @@ sudo python3 linux_security_audit.py -f JSON -o api-feed.json
 - Tested on systems with 1000+ users
 - Handles large filesystem hierarchies efficiently
 - Suitable for both workstations and servers
-- Can be parallelized across multiple systems
+- Parallel execution scales with `--workers N`
 
 ## Project Structure
 
 ```
 Linux-Security-Audit-Project/
-├── linux_security_audit.py      # Main orchestrator script
-├── module_core.py                # Core security baseline module
-├── module_cis.py                 # CIS Benchmarks module
-├── module_cisa.py                # CISA guidance module
-├── module_enisa.py               # ENISA guidelines module
-├── module_iso27001.py            # ISO27001 controls module
-├── module_nist.py                # NIST frameworks module
-├── module_nsa.py                 # NSA security hardening module
-├── module_stig.py                # DISA STIG compliance module
-├── README.md                     # Main project documentation
-├── LICENSE                       # MIT License
-├── SECURITY.md                   # Security policy
-├── CHANGELOG.md                  # Version history
-└── .gitignore                    # Git ignore rules
+├── linux_security_audit.py           # Main orchestrator (3,486 lines)
+├── modules/                          # Security framework modules
+│   ├── module_core.py                #   Core baseline (153 checks)
+│   ├── module_cis.py                 #   CIS Benchmarks (212 checks)
+│   ├── module_cisa.py                #   CISA guidance (147 checks)
+│   ├── module_enisa.py               #   ENISA guidelines (97 checks)
+│   ├── module_iso27001.py            #   ISO 27001 controls (115 checks)
+│   ├── module_nist.py                #   NIST frameworks (172 checks)
+│   ├── module_nsa.py                 #   NSA hardening (144 checks)
+│   └── module_stig.py                #   DISA STIGs (167 checks)
+├── shared_components/                # Shared library
+│   └── audit_common.py              #   Caching, parallel, /proc (2,195 lines)
+├── logs/                             # Structured log files (auto-created)
+├── reports/                          # Generated reports (auto-created)
+├── README.md
+├── LICENSE
+├── SECURITY.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── .gitignore
 ```
 
 ## Version Information
 
-**Current Version**: 1.1  
-**Release Date**: January 2025  
-**Python Compatibility**: 3.6+  
+**Current Version**: 2.0  
+**Release Date**: March 2026  
+**Python Compatibility**: 3.7+ (dataclasses required)  
+**Total Checks**: 1,207 (validated)  
 **License**: MIT
 
 ## Contributing
@@ -293,6 +319,6 @@ This project is licensed under the MIT License - see the [LICENSE](https://githu
 
 ---
 
-**Last Updated**: January 2026 
-**Maintained By**: Sandler73 
+**Last Updated**: March 2026  
+**Maintained By**: Sandler  
 **Project Status**: Active Development
