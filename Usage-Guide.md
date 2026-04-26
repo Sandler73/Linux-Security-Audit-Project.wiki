@@ -63,14 +63,14 @@ The project includes 8 security framework modules:
 
 | Module | Full Name | Check Count | Description |
 |--------|-----------|-------------|-------------|
-| `Core` | Core Security Baseline | 150+ | Industry best practices and OS-specific security guidance |
-| `CIS` | CIS Benchmarks | 200+ | Center for Internet Security benchmark compliance |
-| `CISA` | CISA Guidance | 140+ | Cybersecurity and Infrastructure Security Agency best practices |
-| `ENISA` | ENISA Guidelines | 135+ | European Union Agency for Cybersecurity standards |
-| `ISO27001` | ISO/IEC 27001 | 145+ | International information security management standard |
-| `NIST` | NIST Frameworks | 160+ | NIST 800-53, CSF 2.0, and 800-171 controls |
-| `NSA` | NSA Hardening | 155+ | National Security Agency security configuration guides |
-| `STIG` | DISA STIGs | 180+ | Defense Information Systems Agency Security Technical Implementation Guides |
+| `Core` | Core Security Baseline | 153 | Industry best practices and OS-specific security guidance |
+| `CIS` | CIS Benchmarks | 212 | Center for Internet Security benchmark compliance |
+| `CISA` | CISA Guidance | 147 | Cybersecurity and Infrastructure Security Agency best practices |
+| `ENISA` | ENISA Guidelines | 97 | European Union Agency for Cybersecurity standards |
+| `ISO27001` | ISO/IEC 27001 | 115 | International information security management standard |
+| `NIST` | NIST Frameworks | 172 | NIST 800-53, CSF 2.0, and 800-171 controls |
+| `NSA` | NSA Hardening | 144 | National Security Agency security configuration guides |
+| `STIG` | DISA STIGs | 167 | Defense Information Systems Agency Security Technical Implementation Guides |
 
 ### Module Selection Examples
 
@@ -853,6 +853,80 @@ curl -X POST -F "file=@compliance-$(date +%Y%m%d).csv" https://grc-platform.exam
 - **Framework Standards**: [Framework Reference](Framework-Reference)
 - **Common Issues**: [Troubleshooting Guide](Troubleshooting-Guide)
 - **Questions**: [FAQ](Frequently-Asked-Questions-(FAQ))
+
+---
+
+## v3.0 Pipeline Flags
+
+The v3.0 release adds nine new CLI flags that activate enhanced pipeline phases without changing existing behaviour. All v3 flags are optional; running without them produces the same output as v2.0.
+
+### `--baseline PATH`
+
+Compare the current audit against a previously saved baseline JSON file. Produces a drift report classifying each finding as new failure, resolved, regression, improvement, etc.
+
+```bash
+# Generate the baseline
+sudo python3 linux_security_audit.py -f JSON -o baseline-202604.json
+
+# Later, compare
+sudo python3 linux_security_audit.py --baseline baseline-202604.json
+```
+
+### `--rollback-path PATH`
+
+Generate a bash rollback script during remediation. Captures pre-modification state for sysctl, file content/permissions, services, and kernel modules. Run the generated script to undo all changes.
+
+```bash
+sudo python3 linux_security_audit.py --remediate-fail --rollback-path /var/lib/audit/rollback.sh
+```
+
+### `--remediation-bundle NAME`
+
+Apply a named remediation bundle. Bundles group related fixes so you can apply a coherent set with one command. Run `--list-bundles` to see all available bundles.
+
+```bash
+sudo python3 linux_security_audit.py --remediation-bundle HardenSSH --auto-remediate
+```
+
+### `--asset-criticality 1-10`
+
+Set the asset criticality for risk priority scoring. Higher values mean a finding on this system contributes more to the priority score. Default is 5.
+
+```bash
+# High-value production system
+sudo python3 linux_security_audit.py --asset-criticality 9 --show-risk-priority
+
+# Isolated build agent
+sudo python3 linux_security_audit.py --asset-criticality 3 --show-risk-priority
+```
+
+### `--show-risk-priority`
+
+Display risk priority scores (1-100) for each Fail/Warning finding, ranked highest first. Combines severity, exploitability, exposure, and asset criticality.
+
+### `--show-correlations`
+
+Display cross-framework control correlations for each result. Shows how a single finding maps to identifiers in CIS, NIST, STIG, ISO 27001, NSA, CISA, ENISA, PCI DSS, HIPAA, etc.
+
+### `--validate-results`
+
+Run strict result validation. Reports any defects in module output (missing severity, malformed cross-references, control characters in messages).
+
+### `--list-bundles`
+
+List all available remediation bundles with their descriptions, included topics, prerequisites, and impact profiles. Exits without running an audit.
+
+```bash
+python3 linux_security_audit.py --list-bundles
+```
+
+### `--threshold N`
+
+Set the compliance score pass/fail threshold. Default is 70.0. Three scoring methods are computed: simple (pass percentage), weighted (severity-weighted), and severity-adjusted (weight × status credit).
+
+```bash
+sudo python3 linux_security_audit.py --threshold 85
+```
 
 ---
 
