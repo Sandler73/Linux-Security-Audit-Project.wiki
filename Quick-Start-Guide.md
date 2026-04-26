@@ -358,7 +358,7 @@ Compare the before and after results to track progress.
 sudo python3 linux_security_audit.py -m Core -f Console
 ```
 **Time**: ~30 seconds  
-**Output**: Console display with 150+ checks
+**Output**: Console display with 153 checks
 
 ### Scenario 2: Compliance Assessment
 
