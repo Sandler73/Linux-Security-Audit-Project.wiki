@@ -1,324 +1,415 @@
-# Linux Security Audit Project
+## Linux Security Audit Project — Wiki
 
-[![Version](https://img.shields.io/badge/version-2.0-blue.svg)](https://github.com/Sandler73/Linux-Security-Audit-Project)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/)
+Welcome to the documentation for the Linux Security Audit Project! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
 
-## Overview
+## 🚀 Quick Links
 
-The Linux Security Audit Project is a comprehensive, modular security assessment framework designed to audit Linux systems against multiple compliance frameworks and security standards. It provides enterprise-grade security scanning capabilities with intelligent privilege detection, interactive HTML reporting, and automated remediation workflows.
-
-### Key Features
-
-- **Multi-Framework Support**: Audit against 8 security frameworks (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG)
-- **1,207 Validated Checks**: Comprehensive security coverage across all modules
-- **Compliance Scoring**: Weighted, simple, and severity-adjusted scores with configurable pass/fail thresholds
-- **Interactive HTML Reports**: 18+ features including SVG dashboard, clickable filters, column resizing, multi-format export, compliance overview
-- **Performance Engine**: Shared caching (~50% hit rate), parallel module execution, direct /proc reads
-- **Structured Logging**: Dual console/file output with configurable levels, JSON format, hostname-stamped log files
-- **Intelligent Remediation**: Interactive and automated remediation with safety confirmations and selective issue fixing
-- **Multi-Format Output**: HTML, CSV, JSON, XML, Console with auto-generated companion JSON metadata
-- **IP Address Identification**: Paired host identification (hostname + OS + IPs) for SIEM attribution
-- **Privilege-Aware Execution**: Graceful degradation when running without root privileges
-- **Dynamic Module Discovery**: Automatic detection and validation from `modules/` directory
-- **OS-Aware Checks**: Distribution-specific assessments for Debian, Red Hat, SUSE, and Arch families
-
-## Quick Navigation
-
-### Getting Started
-- **[Quick Start Guide](Quick-Start-Guide)** - Get up and running in minutes
-- **[Usage Guide](Usage-Guide)** - Comprehensive usage instructions and examples
-- **[Output Reference](Output-Reference)** - Understanding report formats and data
-
-### Development & Extension
-- **[Development Guide](Development-Guide)** - Contributing and extending the framework
-- **[Module Documentation](Module-Documentation)** - Detailed module API and structure
-- **[Framework Reference](Framework-Reference)** - Security framework details and standards
-
-### Support & Troubleshooting
-- **[Troubleshooting Guide](Troubleshooting-Guide)** - Common issues and solutions
-- **[FAQ](Frequently-Asked-Questions-(FAQ))** - Frequently asked questions
-
-## Architecture
-
-### Core Components
-
-#### Main Orchestrator (`linux_security_audit.py`)
-The central script (3,486 lines) that coordinates module execution, manages output generation, and handles remediation workflows. Features include:
-- Dynamic module discovery from `modules/` directory with validation
-- Shared data cache initialization and distribution to modules
-- Parallel or sequential module execution with timing
-- Compliance scoring (simple, weighted, severity-adjusted)
-- IP address detection for host identification
-- Multi-format report generation to `reports/` directory
-- Interactive and automated remediation engine
-- Structured logging to `logs/` directory
-
-#### Shared Components Library (`shared_components/audit_common.py`)
-A 2,195-line shared library providing performance infrastructure:
-- **Intelligent Caching**: File content and command output caching with ~50% hit rate
-- **OS Detection**: Distribution family identification (Debian, Red Hat, SUSE, Arch)
-- **Package Manager Abstraction**: Unified interface for apt, yum, dnf, zypper, pacman
-- **/proc Filesystem Reads**: Direct kernel parameter reads replacing subprocess calls
-- **Common Utilities**: Shared helper functions used across all modules
-
-#### Security Modules
-Eight specialized modules providing framework-specific security checks:
-
-| Module | Description | Checks | Standards |
-|--------|-------------|--------|-----------|
-| **Core** | Baseline security assessment | 153 | Industry best practices, vendor security guides |
-| **CIS** | CIS Benchmarks compliance | 212 | CIS Benchmarks for Linux |
-| **CISA** | CISA cybersecurity guidance | 147 | CISA Known Exploited Vulnerabilities, Security Advisories |
-| **ENISA** | ENISA cybersecurity guidelines | 97 | ENISA Good Practices, EU Cybersecurity Standards |
-| **ISO27001** | ISO/IEC 27001 controls | 115 | ISO/IEC 27001:2013/2022 |
-| **NIST** | NIST security frameworks | 172 | NIST 800-53, NIST CSF 2.0, NIST 800-171 |
-| **NSA** | NSA security hardening | 144 | NSA Security Configuration Guides |
-| **STIG** | DISA STIG compliance | 167 | Defense Information Systems Agency STIGs |
-
-### Execution Modes
-
-#### Full Privilege (Root) Mode
-When run with `sudo` or as root:
-- Complete access to all security checks
-- Full remediation capabilities
-- Comprehensive system analysis
-- Access to privileged system information
-
-#### Limited Privilege (Non-Root) Mode
-When run as a regular user:
-- Graceful degradation of checks requiring elevated privileges
-- Read-only security assessment
-- No remediation capabilities (requires root)
-- Useful for scheduled monitoring and reporting
-
-## System Requirements
-
-### Supported Operating Systems
-- **Debian-based**: Ubuntu 18.04+, Debian 9+, Linux Mint 19+, Kali Linux
-- **RedHat-based**: RHEL 7+, CentOS 7+, Fedora 28+, Rocky Linux, AlmaLinux
-- **Other**: SUSE/openSUSE, Arch Linux (with varying module compatibility)
-
-### Prerequisites
-- **Python**: Version 3.7 or higher (dataclasses required) (dataclasses required)
-- **Privileges**: Root/sudo access recommended for complete assessment and remediation
-- **Disk Space**: Minimum 100MB for reports and logs
-- **Memory**: Minimum 512MB RAM (1GB+ recommended for large audits)
-
-### Required Python Modules
-All required modules are part of Python's standard library:
-- `os`, `sys`, `json`, `csv`, `argparse`
-- `subprocess`, `platform`, `socket`, `datetime`
-- `pathlib`, `typing`, `dataclasses`
-- `xml.etree.ElementTree`, `html`
-
-## Typical Workflows
-
-### Basic Security Audit
-```bash
-# Run complete audit with all modules
-sudo python3 linux_security_audit.py
-
-# Run specific modules
-sudo python3 linux_security_audit.py -m Core,NIST,CIS
-
-# Generate CSV report
-sudo python3 linux_security_audit.py -f CSV -o security-report.csv
-```
-
-### Targeted Remediation
-```bash
-# 1. Run audit and generate HTML report
-sudo python3 linux_security_audit.py
-
-# 2. Review report in browser, select issues to fix
-
-# 3. Export selected issues to JSON
-
-# 4. Automatically remediate selected issues
-sudo python3 linux_security_audit.py --auto-remediate --remediation-file Selected-Report.json
-```
-
-### Scheduled Monitoring (Non-Root)
-```bash
-# Regular security monitoring without root
-python3 linux_security_audit.py -f JSON -o /var/log/security-audit.json
-
-# Can be scheduled via cron for continuous monitoring
-0 2 * * * /usr/bin/python3 /opt/security-audit/linux_security_audit.py -f JSON -o /var/log/audit-$(date +\%Y\%m\%d).json
-```
-
-### SIEM Integration
-```bash
-# Generate XML output for SIEM ingestion
-sudo python3 linux_security_audit.py -f XML -o siem-feed.xml
-
-# JSON format for API integration
-sudo python3 linux_security_audit.py -f JSON -o api-feed.json
-```
-
-## Key Capabilities
-
-### Reporting Features
-- **Interactive HTML Reports**: 18+ features: SVG donut, compliance matrix, remediation priority
-- **Dashboard Filtering**: Click donut segments, summary cards, or severity cards to filter all tables
-- **Compliance Scoring**: Weighted, simple, severity-adjusted scores with thresholds
-- **Theme Support**: Dark and light themes with CSS custom properties
-- **Export Options**: Per-module and global export to CSV, Excel, JSON, XML, TXT
-- **Column Controls**: Resizable columns, in-column filtering, column visibility toggles
-- **Global Search**: Include/exclude text search across all results
-- **Statistics Dashboard**: SVG donut chart, IP identification, compliance overview
-
-### Remediation Modes
-- **Interactive Remediation**: Review and approve each fix individually
-- **Filtered Remediation**: Fix only FAIL, WARNING, or INFO status issues
-- **Automated Remediation**: Batch fix all issues with safety confirmations
-- **Selective Remediation**: Fix only specific issues exported from HTML report
-- **Dry-Run Support**: Preview remediation commands before execution
-
-### Data Export Formats
-
-#### HTML
-- Rich interactive interface with JavaScript functionality
-- Responsive design for mobile and desktop
-- Built-in filtering, sorting, and search
-- Export selected issues to JSON for targeted remediation
-
-#### CSV
-- Structured tabular format for spreadsheet analysis
-- Compatible with Excel, Google Sheets, LibreOffice
-- Suitable for trending analysis and reporting
-
-#### JSON
-- Structured data with complete audit metadata
-- Companion JSON auto-generated alongside all report formats
-- Includes compliance scores and host identification (hostname, OS, IPs)
-- Supports selective remediation workflows
-- SIEM and automation tool compatible
-
-#### XML
-- Standards-compliant XML structure
-- Suitable for SIEM ingestion (Splunk, QRadar, etc.)
-- Enterprise security tool integration
-- Custom schema support for specific requirements
-
-## Security Considerations
-
-### Privilege Management
-- Script checks for required privileges before execution
-- Clear messaging about privilege requirements
-- Graceful degradation for non-privileged execution
-- No unnecessary privilege escalation
-
-### Remediation Safety
-- Interactive confirmations for all automated fixes
-- Preview of commands before execution
-- Backup recommendations for critical changes
-- Rollback guidance for failed remediations
-
-### Data Handling
-- No sensitive data logged to console (use `--quiet` for minimal output)
-- File permissions: 600 for reports, 644 for logs
-- Structured logs in `logs/`, reports in `reports/` with hostname-stamped filenames
-- No external network calls (fully offline operation)
-- SUDO_USER detection for proper file ownership
-
-## Performance Characteristics
-
-### Execution Time
-- **Full Audit (Sequential)**: 60-120 seconds on typical systems
-- **Full Audit (Parallel, 4 workers)**: 30-60 seconds
-- **Single Module**: 5-15 seconds depending on module
-
-### Resource Usage
-- **CPU**: Low to moderate; parallel mode uses multiple cores
-- **Memory**: 50-200MB depending on number of checks
-- **Disk I/O**: Minimal (mostly read operations)
-- **Network**: None (fully offline operation)
-
-### Scalability
-- Tested on systems with 1000+ users
-- Handles large filesystem hierarchies efficiently
-- Suitable for both workstations and servers
-- Parallel execution scales with `--workers N`
-
-## Project Structure
-
-```
-Linux-Security-Audit-Project/
-├── linux_security_audit.py           # Main orchestrator (3,486 lines)
-├── modules/                          # Security framework modules
-│   ├── module_core.py                #   Core baseline (153 checks)
-│   ├── module_cis.py                 #   CIS Benchmarks (212 checks)
-│   ├── module_cisa.py                #   CISA guidance (147 checks)
-│   ├── module_enisa.py               #   ENISA guidelines (97 checks)
-│   ├── module_iso27001.py            #   ISO 27001 controls (115 checks)
-│   ├── module_nist.py                #   NIST frameworks (172 checks)
-│   ├── module_nsa.py                 #   NSA hardening (144 checks)
-│   └── module_stig.py                #   DISA STIGs (167 checks)
-├── shared_components/                # Shared library
-│   └── audit_common.py              #   Caching, parallel, /proc (2,195 lines)
-├── logs/                             # Structured log files (auto-created)
-├── reports/                          # Generated reports (auto-created)
-├── README.md
-├── LICENSE
-├── SECURITY.md
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-└── .gitignore
-```
-
-## Version Information
-
-**Current Version**: 2.0  
-**Release Date**: March 2026  
-**Python Compatibility**: 3.7+ (dataclasses required)  
-**Total Checks**: 1,207 (validated)  
-**License**: MIT
-
-## Contributing
-
-We welcome contributions! Please see the [Development Guide](Development-Guide) for:
-- Setting up your development environment
-- Creating new security modules
-- Submitting pull requests
-- Coding standards and best practices
-
-## Support
-
-### Getting Help
-1. Check the [FAQ](Frequently-Asked-Questions-(FAQ)) for common questions
-2. Review the [Troubleshooting Guide](Troubleshooting-Guide) for known issues
-3. Consult the [Usage Guide](Usage-Guide) for detailed examples
-4. Open an issue on [GitHub](https://github.com/Sandler73/Linux-Security-Audit-Project/issues)
-
-### Reporting Issues
-- **Bugs**: Use the GitHub issue tracker with detailed reproduction steps
-- **Feature Requests**: Open an issue with the `enhancement` label
-- **Security Issues**: Follow the [Security Policy](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/SECURITY.md)
-
-## Links & Resources
-
-- **GitHub Repository**: https://github.com/Sandler73/Linux-Security-Audit-Project
-- **Issue Tracker**: https://github.com/Sandler73/Linux-Security-Audit-Project/issues
-- **Wiki Home**: https://github.com/Sandler73/Linux-Security-Audit-Project/wiki
-
-### Referenced Standards & Frameworks
-- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks/)
-- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)
-- [NIST SP 800-53](https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final)
-- [DISA STIGs](https://public.cyber.mil/stigs/)
-- [NSA Security Configuration Guides](https://www.nsa.gov/What-We-Do/Cybersecurity/Advisories-Technical-Guidance/)
-- [CISA Security Advisories](https://www.cisa.gov/news-events/cybersecurity-advisories)
-- [ISO/IEC 27001](https://www.iso.org/isoiec-27001-information-security.html)
-- [ENISA Good Practices](https://www.enisa.europa.eu/topics)
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/LICENSE) file for details.
+| Getting Started | Reference | Development |
+|-----------------|-----------|-------------|
+| [Quick Start Guide](Quick-Start-Guide) | [Framework Reference](Framework-Reference) | [Development Guide](Development-Guide) |
+| [Usage Guide](Usage-Guide) | [Module Documentation](Module-Documentation) | [Contributing](Contributing) |
+| [Installation](#installation) | [Output Reference](Output-Reference) | [Security Policy](Security-Policy) |
+| | [Examples](Examples) | |
 
 ---
 
-**Last Updated**: March 2026  
-**Maintained By**: Sandler  
+## 📘 What Is This Tool?
+
+The Linux Security Audit Project is a comprehensive Python-based security compliance auditing tool that:
+
+* ✅ Performs **1,207 automated security checks** across **8 compliance frameworks**
+* ✅ Generates reports in **multiple formats** (HTML, JSON, CSV, XML, Console) with companion JSON metadata
+* ✅ Provides **detailed remediation guidance** with commands and severity ratings
+* ✅ Operates **audit-only by default** — opt-in remediation modes (`--remediate-fail`, `--auto-remediate`) require explicit confirmation
+* ✅ **Compliance scoring** — weighted, simple, and severity-adjusted scores with configurable pass/fail thresholds
+* ✅ **Zero external dependencies** — pure Python 3.7+ stdlib; no pip, conda, or external HTTP at runtime
+* ✅ **Standalone module execution** — any module is fully runnable on its own
+* ✅ **Cache-aware architecture** — shared data cache delivers ~50% hit rate across modules
+* ✅ **Parallel execution** — configurable worker count via `--parallel --workers N`
+* ✅ **OS-aware checks** — distribution-specific optimizations for Debian, Red Hat, SUSE, and Arch families
+* ✅ **Open source** under MIT license
+
+### Supported Frameworks
+
+| Module | Framework | Checks |
+|--------|-----------|--------|
+| **Core** | Foundational Linux Security Baseline | 153 |
+| **CIS** | CIS Benchmarks for Linux | 212 |
+| **CISA** | CISA Directives, KEV Catalog, Zero Trust | 147 |
+| **ENISA** | ENISA Cybersecurity Guidelines (EU) | 97 |
+| **ISO27001** | ISO/IEC 27001:2022 Annex A Technical Controls | 115 |
+| **NIST** | NIST SP 800-53 R5 / CSF 2.0 / 800-171 | 172 |
+| **NSA** | NSA Cybersecurity Guidance | 144 |
+| **STIG** | DISA STIGs (CAT I/II/III, V-numbers) | 167 |
+| **TOTAL** | **8 frameworks** | **1,207** |
+
+---
+
+## 📖 Documentation Sections
+
+### Getting Started
+
+#### [Quick Start Guide](Quick-Start-Guide)
+
+**Get running in under 5 minutes**
+
+Perfect for first-time users. Covers:
+* Prerequisites verification
+* Installation (Git and manual)
+* Running your first audit
+* Understanding output
+* Common first-run scenarios
+* Next steps
+
+#### [Installation](Quick-Start-Guide#installation)
+
+Detailed installation instructions including:
+* System requirements (Python 3.7+, root/sudo)
+* Directory structure verification
+* Module discovery testing
+
+---
+
+### Using the Tool
+
+#### [Usage Guide](Usage-Guide)
+
+**Comprehensive usage instructions for all scenarios**
+
+Learn how to:
+* Use command-line parameters (19 flags)
+* Select specific modules
+* Configure output formats and logging
+* Use parallel execution and profiling
+* Implement common use cases (compliance validation, hardening, drift detection)
+* Interpret results and compliance scores
+* Follow remediation workflow
+* Automate and schedule audits
+
+**Featured Sections:**
+* [Command-Line Parameters](Usage-Guide#command-line-parameters)
+* [Module Selection](Usage-Guide#module-selection)
+* [Output Configuration](Usage-Guide#output-configuration)
+* [Common Use Cases](Usage-Guide#common-use-cases)
+* [Remediation Workflow](Usage-Guide#remediation-workflow)
+
+#### [Output Reference](Output-Reference)
+
+**Understanding and using audit reports**
+
+Detailed guide to:
+* HTML reports (18+ interactive features, SVG dashboard, compliance scoring)
+* JSON reports (machine-readable, automation-friendly, companion metadata)
+* CSV reports (spreadsheet-compatible, tracking)
+* XML reports (SIEM integration)
+* Console output (real-time progress with compliance scores)
+* Report locations and naming (`reports/` and `logs/` directories)
+* Parsing and integration examples
+
+#### [Examples](Examples)
+
+**Real-world execution examples**
+
+For each of the 8 modules:
+* Full module description and coverage areas
+* Console output from test system execution
+* HTML report preview and feature demonstration
+
+---
+
+### Framework Information
+
+#### [Framework Reference](Framework-Reference)
+
+**Detailed information about each security framework**
+
+Comprehensive documentation on:
+* **Core**: Baseline security, OS detection, distribution-specific guidance
+* **CIS**: Benchmark sections 1-6, scored recommendations, implementation groups
+* **CISA**: BODs, KEV catalog, zero trust maturity model, CPGs
+* **ENISA**: EU cybersecurity, GDPR-aligned controls, NIS2
+* **ISO 27001**: Annex A controls A.8.1-A.8.26, ISMS integration
+* **NIST**: 800-53 control families, CSF 2.0 functions, 800-171 CUI
+* **NSA**: SELinux/MAC, cryptographic standards, FIPS, CSfC
+* **STIG**: CAT I/II/III severity, V-numbers, RHEL/Ubuntu STIGs
+
+Each section includes framework overview, organization background, specific standards referenced, check categories, resources, and applicability guidance.
+
+#### [Module Documentation](Module-Documentation)
+
+**Deep dive into each security module**
+
+For each of the 8 modules:
+* Module overview and purpose
+* Check categories and count
+* Key checks performed
+* Control/requirement mappings
+* Usage examples (standalone and integrated)
+* When to use the module
+
+---
+
+### Troubleshooting & Support
+
+#### [Troubleshooting Guide](Troubleshooting-Guide)
+
+**Solve common issues quickly**
+
+Comprehensive troubleshooting for:
+* **Execution Issues**: Script won't run, module not found
+* **Permission Errors**: Access denied, root/sudo privileges
+* **Module Errors**: Individual module failures
+* **Output Issues**: Reports not generating, format problems
+* **Performance Problems**: Slow execution, caching issues
+* **Results Interpretation**: Understanding findings and compliance scores
+
+#### [Frequently Asked Questions (FAQ)](Frequently-Asked-Questions-(FAQ))
+
+**Quick answers to common questions**
+
+Organized by topic: general, installation, execution, results, remediation, integration, troubleshooting, security, and compliance.
+
+---
+
+### Development & Contributing
+
+#### [Development Guide](Development-Guide)
+
+**For developers and contributors**
+
+Complete guide covering:
+* Development environment setup
+* Project architecture (orchestrator, modules, shared components)
+* Creating new modules with shared caching API
+* Adding new checks with result format
+* Testing on multiple distributions
+* Code style and conventions
+* Debugging techniques
+* Performance optimization
+
+#### [Contributing](Contributing)
+
+**How to contribute to the project**
+
+Ways to contribute: bugs, features, documentation, code, testing, translations. Development workflow, module checklist, and coding standards.
+
+#### [Security Policy](Security-Policy)
+
+**Responsible disclosure and security practices**
+
+Supported versions, vulnerability reporting, security considerations, and report security guidance.
+
+---
+
+## 🎯 Common Tasks
+
+### First-Time Users
+
+1. **[Quick Start Guide](Quick-Start-Guide)** — Get up and running
+2. **[Usage Guide](Usage-Guide)** — Learn basic usage
+3. **[FAQ](Frequently-Asked-Questions-(FAQ))** — Find answers to common questions
+
+### Regular Users
+
+1. **[Module Documentation](Module-Documentation)** — Understand what each module checks
+2. **[Output Reference](Output-Reference)** — Master report analysis
+3. **[Examples](Examples)** — See real-world output
+4. **[Troubleshooting](Troubleshooting-Guide)** — Solve issues
+
+### Compliance & Audit
+
+1. **[Framework Reference](Framework-Reference)** — Understand compliance frameworks
+2. **[Usage Guide](Usage-Guide#common-use-cases)** — Compliance scenarios
+3. **[Module Documentation](Module-Documentation)** — Framework-specific checks
+4. **[Examples](Examples)** — Sample audit output for evidence
+
+### Developers & Contributors
+
+1. **[Development Guide](Development-Guide)** — Set up dev environment
+2. **[Contributing](Contributing)** — Contribution process
+3. **[Security Policy](Security-Policy)** — Security practices
+
+---
+
+## 📚 Additional Resources
+
+### Project Files
+
+* **[README.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/README.md)** — Project overview and quick start
+* **[CHANGELOG.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/CHANGELOG.md)** — Version history and release notes
+* **[LICENSE.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/LICENSE.md)** — MIT License with supplementary terms
+* **[CONTRIBUTING.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/CONTRIBUTING.md)** — Contribution guidelines
+* **[SECURITY.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/SECURITY.md)** — Security policy
+
+### External Resources
+
+**Framework Documentation:**
+* [DISA STIGs](https://public.cyber.mil/stigs/)
+* [NIST 800-53](https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final)
+* [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks/)
+* [NSA Cybersecurity](https://www.nsa.gov/Press-Room/Cybersecurity-Advisories-Guidance/)
+* [CISA Resources](https://www.cisa.gov/cpg)
+* [ENISA Publications](https://www.enisa.europa.eu/publications)
+* [ISO 27001](https://www.iso.org/isoiec-27001-information-security.html)
+
+**Python & Linux Resources:**
+* [Python Documentation](https://docs.python.org/3/)
+* [Linux Security Modules](https://www.kernel.org/doc/html/latest/admin-guide/LSM/index.html)
+* [SELinux Project](https://selinuxproject.org/)
+
+---
+
+## 🤝 Community & Support
+
+### Get Help
+
+* **💬 [GitHub Discussions](https://github.com/Sandler73/Linux-Security-Audit-Project/discussions)** — Ask questions, share tips
+* **🐛 [GitHub Issues](https://github.com/Sandler73/Linux-Security-Audit-Project/issues)** — Report bugs, request features
+* **📖 [Wiki](https://github.com/Sandler73/Linux-Security-Audit-Project/wiki)** — Complete documentation (you are here!)
+
+### Stay Updated
+
+* **⭐ Star the repository** — Show support and get notifications
+* **👀 Watch releases** — Get notified of new versions
+* **🔄 Follow the project** — Stay informed of updates
+
+### Contribute
+
+We welcome contributions! Ways to help:
+* 🐛 Report bugs
+* 💡 Suggest features
+* 📝 Improve documentation
+* 🔧 Submit bug fixes
+* ✨ Add new modules or checks
+* 🧪 Test on different Linux distributions
+
+See [Contributing Guidelines](Contributing) or the [Development Guide](Development-Guide) to get started.
+
+---
+
+## 📊 Quick Reference
+
+### Command Examples
+
+```bash
+# Run all checks with HTML output
+sudo python3 linux_security_audit.py
+
+# Run specific modules
+sudo python3 linux_security_audit.py -m STIG,NIST,CIS
+
+# Parallel execution with profiling
+sudo python3 linux_security_audit.py --parallel --workers 4 --profile
+
+# JSON output for automation
+sudo python3 linux_security_audit.py -f JSON -o "/opt/audits/report.json" --quiet
+
+# Verbose mode for troubleshooting
+sudo python3 linux_security_audit.py --verbose --log-level DEBUG
+```
+
+### Module Selection Guide
+
+| Use Case | Recommended Modules |
+|----------|---------------------|
+| **Federal/DoD Systems** | STIG, NIST, CISA |
+| **EU Compliance** | ENISA, ISO27001 |
+| **Enterprise Best Practices** | CIS, Core |
+| **Critical Infrastructure** | CISA, NSA |
+| **Quick Assessment** | Core |
+| **Comprehensive Audit** | All modules |
+
+### Status Level Quick Reference
+
+| Status | Symbol | Meaning | Action |
+|--------|--------|---------|--------|
+| **Pass** | ✅ | Compliant | None |
+| **Fail** | ❌ | Security issue | Fix immediately |
+| **Warning** | ⚠️ | Potential issue | Review |
+| **Info** | ℹ️ | Informational | Note |
+| **Error** | 🔴 | Check failed | Investigate |
+
+---
+
+## 🔄 Recent Updates
+
+See [CHANGELOG.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blob/main/CHANGELOG.md) for complete version history.
+
+**Current Version: 2.0**
+
+* Shared components library with intelligent caching
+* Parallel module execution
+* Complete HTML report rewrite (18+ features)
+* Compliance scoring (3 methods)
+* Structured logging
+* OS-aware checks across 4 distribution families
+* 1,207 validated security checks across 8 frameworks
+
+---
+
+## 📝 Documentation Index
+
+### Core Documentation
+
+* [Home](Home) *(you are here)*
+* [Quick Start Guide](Quick-Start-Guide)
+* [Usage Guide](Usage-Guide)
+* [FAQ](Frequently-Asked-Questions-(FAQ))
+
+### Reference Documentation
+
+* [Framework Reference](Framework-Reference)
+* [Module Documentation](Module-Documentation)
+* [Output Reference](Output-Reference)
+* [Examples](Examples)
+
+### Development Documentation
+
+* [Development Guide](Development-Guide)
+* [Contributing](Contributing)
+* [Security Policy](Security-Policy)
+* [Changelog](Changelog)
+* [License](License)
+
+### Operations
+
+* [Troubleshooting Guide](Troubleshooting-Guide)
+
+---
+
+## 💡 Tips for Using This Wiki
+
+* **Use the search** (top right) to find specific topics
+* **Sidebar navigation** (right side) provides quick access to all pages
+* **Links are color-coded**: Blue for internal wiki pages, purple for external resources
+* **Code blocks** have copy button for easy use
+* **Most pages have a Table of Contents** at the top for quick navigation
+
+---
+
+## 🎉 Thank You!
+
+Thank you for using the Linux Security Audit Project! This tool is maintained by volunteers and supported by the security community.
+
+**Questions? Issues? Ideas?** We'd love to hear from you:
+* [Open a Discussion](https://github.com/Sandler73/Linux-Security-Audit-Project/discussions)
+* [Report an Issue](https://github.com/Sandler73/Linux-Security-Audit-Project/issues)
+* [Contribute](Contributing)
+
+**If this tool helps you**, please:
+* ⭐ Star the repository
+* 📢 Share with colleagues
+* 🤝 Contribute back
+
+---
+
+**Made with ❤️ for the cybersecurity community**
+
+**[Back to GitHub Repository](https://github.com/Sandler73/Linux-Security-Audit-Project)**
+
+---
+
+**Linux Security Audit Project** · Version 2.0 · MIT License  
+**Last Updated**: April 2026  
+**Maintained By**: Ryan Sandler  
 **Project Status**: Active Development
