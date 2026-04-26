@@ -63,7 +63,7 @@ The Linux Security Audit Project supports five output formats, each designed for
 
 ### Overview
 
-The HTML report is a fully self-contained, interactive web page. Completely rewritten in v2.0 with 18+ features:
+The HTML report is a fully self-contained, interactive web page. For real-world console output examples from each module and an HTML report preview, see the **[Examples](Examples)** page. Completely rewritten in v2.0 with 18+ features:
 
 - Executive Dashboard (SVG donut chart, clickable segments)
 - Compliance Overview (weighted, simple, severity-adjusted scores)
@@ -1264,4 +1264,4 @@ This ensures only the user can read sensitive security information.
 
 ---
 
-[← Back to Usage Guide](Usage-Guide) | [Home](Home) | [Next: Module Documentation →](Module-Documentation)
+[← Back to Usage Guide](Usage-Guide) | [Home](Home) | [Next: Examples →](Examples)
