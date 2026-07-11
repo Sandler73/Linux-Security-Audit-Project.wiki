@@ -17,7 +17,7 @@ This page answers common questions about the Linux Security Audit Project, its c
 
 ### What is the Linux Security Audit Project?
 
-The Linux Security Audit Project is a comprehensive, modular security assessment framework for Linux systems. It audits systems against multiple security frameworks including CIS Benchmarks, NIST standards, DISA STIGs, and more, providing detailed reports and automated remediation capabilities.
+The Linux Security Audit Project is a, modular security assessment framework for Linux systems. It audits systems against multiple security frameworks including CIS Benchmarks, NIST standards, DISA STIGs, and more, providing detailed reports and automated remediation capabilities.
 
 **Key Features**:
 - 16 security framework modules (2,297 checks)
@@ -75,7 +75,7 @@ Yes, completely free and open source under the MIT License. You can:
 - Business context evaluation
 - Legal compliance interpretation
 
-**Best Practice**: Use this tool as part of a comprehensive security program that includes professional audits, penetration testing, and security expertise.
+**Best Practice**: Use this tool as part of a security program that includes professional audits, penetration testing, and security expertise.
 
 ### Is this tool safe to run on production systems?
 
@@ -799,7 +799,7 @@ sudo yum install python3
 **Recommendation**: 
 - Use this tool for broader security assessment
 - Use OpenSCAP if SCAP compliance is required
-- Consider using both for comprehensive coverage
+- Consider using both for coverage
 
 ### How does this compare to Lynis?
 
