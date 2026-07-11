@@ -2,6 +2,38 @@
 
 This guide provides solutions to common issues encountered when using the Linux Security Audit Project, including error messages, unexpected behavior, and system-specific problems.
 
+
+## v3.7 Distribution Profiles Issues
+
+### Profile name rejected with `[!] Invalid --profile value`
+
+The profile name validation regex is `^[a-z][a-z0-9_-]{0,30}$` and is intentionally strict. Common rejection causes:
+
+- **Uppercase letters** - use `rhel9` not `RHEL9`
+- **Special characters** - `;`, `&`, `$`, `` ` ``, newlines, slashes are all rejected
+- **Leading hyphen or digit** - must start with a lowercase letter
+- **Length over 31 chars** - bounded to prevent resource exhaustion
+
+Run `--list-profiles` to see all valid profile names.
+
+### `Profile 'X' excluded all selected modules. Nothing to run.`
+
+This means the profile's `exclude_modules` list filtered out every module you selected. Either remove the `--profile` flag or pick different modules with `--modules`.
+
+### Profile applied but no categories filtered
+
+This is normal for the `generic` profile (no exclusions) and for systems that don't have the excluded categories present anyway. Profiles are subtractive, so systems lacking the excluded categories see no change.
+
+## v3.6 Helper Caching Issues
+
+### Modules show stale results across multiple runs
+
+The v3.6 cache lifetime is per-process. If you're calling `main()` repeatedly in a long-running supervisor, call `shared_components.module_helpers.clear_caches()` between runs to invalidate.
+
+For one-shot CLI invocations (the typical case), the cache is automatically cleared because the process exits after each audit.
+
+---
+
 ## Table of Contents
 
 - [Quick Diagnostic Steps](#quick-diagnostic-steps)
@@ -33,7 +65,7 @@ python3 --version
 # Check all module files exist
 ls -l modules/module_*.py shared_components/audit_common.py
 
-# Expected: 8 module files in modules/ and audit_common.py in shared_components/
+# Expected: 16 module files in modules/ and audit_common.py in shared_components/
 ```
 
 ### 3. Test Basic Execution
@@ -112,7 +144,7 @@ The tool will indicate: `[!] Running as: NON-ROOT (Limited)`
 
 **What to expect**:
 - File permission checks may fail
-- Service status checks may be limited  
+- Service status checks may be limited
 - Some security checks require root access
 - Remediation is not available without root
 
@@ -520,7 +552,7 @@ file Security-Audit-Report-*.html
 
 **Excel import wizard**:
 1. Open Excel
-2. File → Import → CSV
+2. File -> Import -> CSV
 3. Select UTF-8 encoding
 4. Choose comma as delimiter
 5. Import
@@ -904,7 +936,7 @@ chronyc sources
 **Symptom**:
 ```
 [Error] auditd not installed
-[Error] AIDE not installed  
+[Error] AIDE not installed
 [Error] rsyslog not installed
 ```
 
@@ -1055,4 +1087,4 @@ Any other relevant information
 
 ---
 
-[← Back to Development Guide](Development-Guide) | [Home](Home) | [Next: FAQ →](Frequently-Asked-Questions-(FAQ))
+[<- Back to Development Guide](Development-Guide) | [Home](Home) | [Next: FAQ ->](Frequently-Asked-Questions-(FAQ))
