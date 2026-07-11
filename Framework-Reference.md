@@ -1,10 +1,10 @@
 # Framework Reference
 
-This guide provides comprehensive documentation of the security frameworks, standards, and compliance requirements implemented by the Linux Security Audit Project, including authoritative sources, key concepts, and practical applications.
+This guide provides documentation of the security frameworks, standards, and compliance requirements implemented by the Linux Security Audit Project, including authoritative sources, key concepts, and practical applications.
 
 ## Table of Contents
 
-### Original Core Frameworks
+### Security Frameworks
 
 - [Framework Overview](#framework-overview)
 - [Core Security Best Practices](#core-security-best-practices)
@@ -16,7 +16,7 @@ This guide provides comprehensive documentation of the security frameworks, stan
 - [NSA Cybersecurity Guidance](#nsa-cybersecurity-guidance)
 - [DISA STIGs](#disa-stigs)
 
-### Phase 3 Expansion Frameworks (v3.0+)
+### Additional Frameworks
 
 - [ACSC Essential 8](#acsc-essential-8)
 - [CMMC](#cmmc)
@@ -35,7 +35,7 @@ This guide provides comprehensive documentation of the security frameworks, stan
 
 ## Framework Overview
 
-The Linux Security Audit Project (v3.9) implements 16 distinct security frameworks split into 8 original core frameworks (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG) and 8 Phase 3 expansion frameworks (ACSC, CMMC, DistBaseline, EDR, GDPR, HIPAA, PCI-DSS, SOC2). Each framework has specific focus areas, compliance requirements, and target audiences.
+The Linux Security Audit Project implements 16 distinct security frameworks: Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG, ACSC, CMMC, DistBaseline, EDR, GDPR, HIPAA, PCI-DSS, and SOC2. Each framework has specific focus areas, compliance requirements, and target audiences.
 
 ### Framework Categories
 
@@ -1192,15 +1192,70 @@ The Essential Eight strategies:
 
 #### Information Security Manual (ISM)
 
-A comprehensive cyber security framework for Australian Government entities.
+A cyber security framework for Australian Government entities.
+The ISM is organized into guidelines covering governance, personnel security,
+physical security, and information technology security (cryptography, system
+hardening, network hardening, access control, event logging, and more).
 
 - **URL**: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism
 
+### Essential Eight Maturity Levels
+
+- **Maturity Level One (ML1)** - Mitigations against adversaries using
+  commodity tradecraft and publicly available exploits.
+- **Maturity Level Two (ML2)** - Mitigations against adversaries willing to
+  invest more time and effort, using better tooling and targeting.
+- **Maturity Level Three (ML3)** - Mitigations against adaptive adversaries
+  who are less reliant on public tooling and can exploit weaker controls.
+
+### Key Control Areas Audited
+
+The ACSC module maps host-side technical indicators to the Essential Eight
+mitigation strategies and the ISM guidelines:
+
+- **E8.1 Application Control** - allowlisting enforcement via AppArmor,
+  SELinux, or fapolicyd; execution restrictions on user-writable paths.
+- **E8.2 Patch Applications / E8.6 Patch Operating Systems** - unattended
+  security updates, package-manager update posture, and pending-update
+  detection appropriate to the detected distribution.
+- **E8.4 User Application Hardening** - browser/PDF/interpreter hardening
+  indicators and removal of unneeded client software surface.
+- **E8.5 Restrict Administrative Privileges** - sudo configuration, privileged
+  group membership, and separation of administrative accounts.
+- **E8.7 Multi-Factor Authentication** - PAM MFA modules (pam_google_
+  authenticator, pam_u2f, pam_sss) present in the authentication stack.
+- **E8.8 Regular Backups** - presence and configuration of backup tooling
+  (rsync, borg, restic, duplicity) and, at ML3, immutable/isolated backup
+  indicators.
+- **ISM Server and Network Hardening** - kernel sysctl hardening, service
+  minimization, and network-exposure reduction.
+- **ISM Cryptography** - approved algorithms, TLS/SSH cipher posture, and
+  crypto-policy configuration.
+- **ISM Event Logging** - auditd presence, log retention, and forwarding.
+- **ISM Access Control, Authentication, Secure Boot, and Session Locking** -
+  account policy, boot integrity, and idle session-lock enforcement.
+
+### Target Audience
+
+Australian Government entities, state and territory agencies, critical
+infrastructure operators, and defense-sector suppliers assessing themselves
+against the Essential Eight and ISM.
+
 ### Implementation in Audit Tool
 
-The ACSC module evaluates host-side technical indicators of E8 ML1-3 controls:
-allowlisting (AppArmor/SELinux/fapolicyd), patching (unattended-upgrades),
-hardening (kernel sysctls), MFA (PAM modules), and backups (rsync/borg/restic).
+The ACSC module evaluates host-side technical indicators of Essential Eight
+ML1-ML3 controls and the ISM guidelines: allowlisting (AppArmor / SELinux /
+fapolicyd), patching (unattended-upgrades and per-distro update posture),
+hardening (kernel sysctls, service minimization), MFA (PAM modules), backups
+(rsync / borg / restic / duplicity), cryptography, event logging, access
+control, secure boot, and session locking. Checks are OS-family aware and fire
+conditionally based on the detected distribution.
+
+### References
+
+- ACSC Essential Eight: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight
+- ACSC Essential Eight Maturity Model: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight/essential-eight-maturity-model
+- ACSC Information Security Manual: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism
 
 ---
 
@@ -1235,12 +1290,76 @@ Three certification levels:
 
 **URL**: https://www.acquisition.gov/dfars
 
+### NIST SP 800-171 Control Families (Level 2)
+
+CMMC Level 2 mirrors the 14 control families of NIST SP 800-171:
+
+- **AC - Access Control** - account management, least privilege, remote-access
+  control, session termination, and separation of duties.
+- **AT - Awareness and Training** - security awareness indicators.
+- **AU - Audit and Accountability** - audit event generation, log content,
+  retention, protection of audit information, and log review capability.
+- **CM - Configuration Management** - baseline configuration, least
+  functionality, and software allow/deny listing.
+- **IA - Identification and Authentication** - unique identification, MFA,
+  password complexity, and cryptographically protected credentials.
+- **IR - Incident Response** - detection, reporting, and response tooling.
+- **MA - Maintenance** - controlled maintenance and tooling.
+- **MP - Media Protection** - media sanitization, removable-media control
+  (USBGuard), and encryption of CUI at rest.
+- **PS - Personnel Security** - screening and access on termination indicators.
+- **PE - Physical Protection** - physical-access indicators.
+- **RA - Risk Assessment** - vulnerability scanning and remediation posture.
+- **CA - Security Assessment** - audit tooling and continuous monitoring.
+- **SC - System and Communications Protection** - boundary protection,
+  cryptographic protection in transit, and key management.
+- **SI - System and Information Integrity** - flaw remediation, malicious-code
+  protection, and monitoring.
+
+### Level 3 (NIST SP 800-172)
+
+Level 3 adds enhanced requirements for penetration-resistant architecture,
+adversarial protection (threat hunting, deception), and cyber resiliency
+against advanced persistent threats.
+
+### Key Control Areas Audited
+
+- **AC** - sudo/privilege configuration, remote-access control, session
+  handling, and separation of administrative accounts.
+- **AU** - auditd ruleset depth, log-file permissions, retention, and failure
+  actions.
+- **IA** - MFA in the PAM stack, password quality (pam_pwquality), and
+  faillock lockout policy.
+- **CM** - secure baseline indicators, least functionality, and software
+  control.
+- **MP** - USBGuard removable-media control, media-sanitization tooling, and
+  LUKS encryption of CUI.
+- **SC** - SSH/TLS cryptographic posture, boundary controls, and key
+  management indicators.
+- **SI** - patch automation, malware/EDR presence, and integrity monitoring.
+- **SR / L3** - supply-chain risk indicators and adversarial-protection
+  tooling, plus DFARS 7019/7020 SPRS self-assessment factors.
+
+### Target Audience
+
+Defense Industrial Base contractors and subcontractors handling Federal
+Contract Information (FCI) or Controlled Unclassified Information (CUI), and
+their assessors.
+
 ### Implementation in Audit Tool
 
-The CMMC module evaluates host-level technical controls aligning to CMMC L1
-basic safeguarding, L2 NIST 800-171 controls (across 14 control families),
-and L3 NIST 800-172 enhanced practices (penetration resistance, threat
-hunting, cyber resiliency).
+The CMMC module evaluates host-level technical controls aligning to CMMC Level
+1 basic safeguarding, Level 2 NIST SP 800-171 controls across the 14 control
+families, and Level 3 NIST SP 800-172 enhanced practices (penetration
+resistance, threat hunting, cyber resiliency). It also surfaces DFARS
+252.204-7019/7020 SPRS self-assessment factors.
+
+### References
+
+- CMMC Program: https://dodcio.defense.gov/CMMC/
+- NIST SP 800-171: https://csrc.nist.gov/publications/detail/sp/800-171/rev-2/final
+- NIST SP 800-172: https://csrc.nist.gov/publications/detail/sp/800-172/final
+- DFARS: https://www.acquisition.gov/dfars
 
 ---
 
@@ -1269,13 +1388,58 @@ hunting, cyber resiliency).
 #### Arch Linux Security
 - **URL**: https://wiki.archlinux.org/title/Security
 
+### Key Control Areas Audited
+
+The DistBaseline module performs OS-family-aware hardening verification. Checks
+fire conditionally based on the detected distribution and family:
+
+- **Kernel Features and Security** - kernel hardening sysctls, `kernel.
+  modules_disabled`, kptr/dmesg restrictions, BPF hardening, and lockdown
+  indicators.
+- **Account Security** - password aging defaults, `login.defs` policy,
+  `useradd`/skeleton defaults, and inactive-account handling.
+- **systemd Unit Hardening** - unit sandboxing directives
+  (`ProtectSystem`, `PrivateTmp`, `NoNewPrivileges`, capability bounding) on
+  exposed services.
+- **Mount Options** - `nodev`, `nosuid`, `noexec` on `/tmp`, `/var/tmp`,
+  `/dev/shm`, and separate-partition posture.
+- **Crypto Policies** - system-wide crypto policy (`update-crypto-policies` on
+  RHEL family) and cipher/protocol posture.
+- **Bootloader and Boot Security** - GRUB password/permissions and boot
+  integrity indicators.
+- **Module Signing / IMA-EVM** - kernel module signature enforcement and
+  Integrity Measurement Architecture / Extended Verification Module status.
+- **PAM Stack** - distribution-appropriate PAM configuration.
+- **Ubuntu USG and Ubuntu Pro/ESM** - Ubuntu Security Guide tooling and
+  Expanded Security Maintenance enrollment on Ubuntu.
+
+### Per-Distribution Awareness
+
+The module resolves package names, service names, and configuration paths per
+family (Debian, Red Hat, SUSE, Arch). Checks that do not apply to the detected
+distribution are skipped rather than reported as failures, so results reflect
+the actual platform.
+
+### Target Audience
+
+Operators of multi-distribution Linux fleets who need a single tool that
+applies the correct vendor hardening expectations to each host.
+
 ### Implementation in Audit Tool
 
-The DistBaseline module performs OS-family-aware hardening verification.
-Checks fire conditionally based on detected distribution. Coverage includes
-mount options, systemd unit hardening, boot security, crypto policies,
-kernel features, time sync, account security, audit dispatcher, and per-distro
-extended checks.
+The DistBaseline module verifies mount options, systemd unit hardening, boot
+security, crypto policies, kernel features, account security, module signing,
+IMA/EVM, PAM configuration, and per-distro extended checks (Ubuntu USG,
+Ubuntu Pro/ESM, and family-specific baselines), firing conditionally on the
+detected distribution.
+
+### References
+
+- Debian Securing Manual: https://www.debian.org/doc/manuals/securing-debian-manual/
+- RHEL 9 Security Hardening: https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html/security_hardening/
+- Ubuntu Security Guide: https://ubuntu.com/security/certifications/docs/usg
+- SUSE Linux Enterprise documentation: https://documentation.suse.com/sles/
+- Arch Linux Security: https://wiki.archlinux.org/title/Security
 
 ---
 
@@ -1303,12 +1467,60 @@ Covered tactics (selected):
 #### NIST SP 800-94 - Guide to Intrusion Detection and Prevention Systems
 - **URL**: https://csrc.nist.gov/publications/detail/sp/800-94/final
 
+### Key Control Areas Audited
+
+- **Commercial EDR / Detection Solutions** - presence of endpoint detection
+  agents and host-based detection tooling (Microsoft Defender for Endpoint,
+  CrowdStrike, SentinelOne, Falco, Wazuh, osquery, auditd-based detection).
+- **ATT&CK Technique Coverage** - depth of the auditd/audit ruleset measured
+  against MITRE ATT&CK Linux techniques (execution, persistence, defense
+  evasion, credential access, discovery, and exfiltration).
+- **Persistence Detection** - watches on cron, systemd units, shell profiles,
+  boot/logon autostart, and event-triggered execution paths (T1053, T1543,
+  T1546, T1547).
+- **Anti-Forensics Detection** - indicator-removal and log-tampering
+  resistance (T1070), immutable audit logs, and command-history integrity.
+- **Memory Protection and Process Injection** - runtime protections and
+  detection posture for ptrace/`process_vm_writev`-based injection (T1055).
+- **Runtime Kernel Visibility / eBPF-LSM** - eBPF and Linux Security Module
+  observability (Falco, Tracee, Sysdig) and kernel capability posture.
+- **Incident Response Readiness** - forensic/DFIR tooling availability,
+  centralized log forwarding, and process accounting for reconstruction.
+- **Threat Intelligence and Network Behavior** - IOC/feed indicators and
+  network-behavior monitoring capability.
+
+### MITRE ATT&CK Tactics Referenced
+
+- **TA0002 Execution** - T1053 (Scheduled Task/Job)
+- **TA0003 Persistence** - T1543 (Create/Modify System Process), T1547
+  (Boot or Logon Autostart), T1546 (Event Triggered Execution), T1037
+  (Boot/Logon Initialization Scripts)
+- **TA0004 Privilege Escalation** - T1548 / T1574 indicators
+- **TA0005 Defense Evasion** - T1070 (Indicator Removal), T1562 (Impair
+  Defenses), T1055 (Process Injection)
+- **TA0011 Command and Control** - T1071 (Application Layer Protocol), T1571
+  (Non-Standard Port)
+
+### Target Audience
+
+Security operations and detection-engineering teams measuring host-level
+detection and response coverage, and organizations mapping their telemetry to
+MITRE ATT&CK.
+
 ### Implementation in Audit Tool
 
 The EDR module evaluates the host's detection posture: presence of EDR
 products (Defender, CrowdStrike, SentinelOne, Falco, Wazuh, osquery), auditd
-ruleset depth for ATT&CK technique coverage, eBPF/LSM capability, container
-runtime visibility, and process accounting.
+ruleset depth for ATT&CK technique coverage, persistence and anti-forensics
+detection, memory-protection and process-injection posture, eBPF/LSM runtime
+visibility, incident-response readiness, threat-intelligence indicators, and
+process accounting.
+
+### References
+
+- MITRE ATT&CK: https://attack.mitre.org/
+- MITRE ATT&CK for Linux: https://attack.mitre.org/matrices/enterprise/linux/
+- NIST SP 800-94: https://csrc.nist.gov/publications/detail/sp/800-94/final
 
 ---
 
@@ -1336,14 +1548,62 @@ Key articles audited:
 - **Article 33** - Notification of personal data breach to supervisory authority
 - **Article 44** - General principle for transfers (international)
 
+### Key Control Areas Audited
+
+Because GDPR is a legal regulation rather than a technical standard, the module
+evaluates host-level technical measures that demonstrably support the
+"appropriate technical and organisational measures" required by Article 32 and
+related articles:
+
+- **Article 5 - Principles** - storage-limitation indicators through bounded
+  log/audit retention and data-minimization posture.
+- **Article 17 - Right to Erasure** - availability of secure-deletion tooling
+  (shred, wipe) and media-sanitization capability.
+- **Article 24 - Controller Responsibility** - demonstrable control posture
+  (logging, monitoring, and configuration management indicators).
+- **Article 25 - Data Protection by Design and by Default** - default-
+  restrictive file permissions, umask, and least-privilege defaults.
+- **Article 30 - Records of Processing** - system-audit and activity-logging
+  capability that supports processing records.
+- **Article 32 - Security of Processing** - encryption at rest (LUKS) and in
+  transit (TLS/SSH), pseudonymization libraries, integrity monitoring, and
+  availability/backup measures ("confidentiality, integrity, availability and
+  resilience").
+- **Article 33 - Breach Notification** - centralized log forwarding and
+  real-time alerting that support timely detection within the 72-hour
+  notification window.
+- **Article 35 - DPIA Indicators** - technical indicators relevant to Data
+  Protection Impact Assessments.
+- **Article 44 - International Transfers** - VPN/encryption tooling supporting
+  safeguarded transfers.
+
+### Scope and Limitation
+
+The module verifies host-side technical measures only. GDPR compliance also
+requires organizational measures (lawful basis, data-subject rights processes,
+data-processing agreements, DPO appointment where applicable) that a host scan
+cannot assess. Passing the technical checks is supporting evidence, not a
+determination of GDPR compliance.
+
+### Target Audience
+
+Data controllers and processors handling personal data of individuals in the
+EU/EEA, and their security and privacy teams gathering technical evidence.
+
 ### Implementation in Audit Tool
 
 The GDPR module audits host-level technical controls supporting GDPR
-compliance: log retention (Article 5), secure deletion (Article 17),
-default-restrictive permissions (Article 25), audit logging (Article 30),
-pseudonymization libraries and encryption (Article 32), log forwarding for
-breach detection (Article 33), and VPN/encryption tools for international
-transfers (Article 44).
+compliance: bounded log retention (Article 5), secure deletion (Article 17),
+default-restrictive permissions and umask (Article 25), audit logging
+(Article 30), pseudonymization libraries and encryption at rest/in transit
+(Article 32), log forwarding and alerting for breach detection (Article 33),
+and VPN/encryption tooling for international transfers (Article 44).
+
+### References
+
+- Regulation (EU) 2016/679 (official text): https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- GDPR article reference: https://gdpr-info.eu/
+- European Data Protection Board guidance: https://www.edpb.europa.eu/
 
 ---
 
@@ -1374,12 +1634,70 @@ Subparts audited:
 #### NIST SP 800-66 Rev 2 - Implementing the HIPAA Security Rule
 - **URL**: https://csrc.nist.gov/publications/detail/sp/800-66/rev-2/final
 
+### Safeguard Categories
+
+The HIPAA Security Rule organizes required and addressable implementation
+specifications into three safeguard categories, plus documentation and breach
+notification:
+
+- **Administrative Safeguards (164.308)** - security management process, risk
+  analysis, workforce security, information-access management, security
+  awareness and training, and contingency planning.
+- **Physical Safeguards (164.310)** - facility access controls, workstation
+  use and security, and device/media controls.
+- **Technical Safeguards (164.312)** - access control (unique user
+  identification, automatic logoff, encryption/decryption), audit controls,
+  integrity, person/entity authentication, and transmission security.
+- **Policies, Procedures and Documentation (164.316)** - documentation
+  retention and availability indicators.
+- **Breach Notification (Subpart D, 164.400-414)** - detection and reporting
+  readiness for breaches of unsecured EPHI.
+
+### Key Control Areas Audited
+
+- **164.308 Administrative** - account lifecycle and workforce-access
+  indicators, security-awareness posture, and contingency/backup readiness.
+- **164.310 Physical** - USB/removable-media control and device-access
+  indicators available at the host level.
+- **164.312(a) Access Control** - unique user IDs, automatic logoff (idle
+  session timeout), and encryption at rest.
+- **164.312(b) Audit Controls** - auditd presence, ruleset depth, log-file
+  permissions, and retention.
+- **164.312(c) Integrity** - file-integrity monitoring baseline.
+- **164.312(d) Authentication** - authentication strength and MFA indicators.
+- **164.312(e) Transmission Security** - TLS/SSH encryption in transit.
+- **164.316 Documentation** - policy/procedure indicators.
+- **Breach Notification** - centralized log forwarding supporting incident
+  reconstruction and timely notification.
+
+### Scope and Limitation
+
+The module assesses host-level technical and administrative-safeguard
+indicators. Full HIPAA compliance additionally requires organizational
+measures (risk analysis documentation, business associate agreements, workforce
+training records, and policies) outside the scope of a host scan.
+
+### Target Audience
+
+Covered entities (health plans, healthcare clearinghouses, and healthcare
+providers) and their business associates that create, receive, maintain, or
+transmit electronic protected health information (EPHI).
+
 ### Implementation in Audit Tool
 
 The HIPAA module audits host-level technical and administrative safeguards:
-account lifecycle (164.308), USB/physical access controls (164.310), unique
-user IDs and encryption (164.312), policy/procedure indicators (164.316),
-and breach notification readiness (Subpart D).
+account lifecycle and workforce access (164.308), USB/physical-access controls
+(164.310), unique user IDs, automatic logoff, encryption, audit controls and
+integrity (164.312), policy/procedure indicators (164.316), and breach
+notification readiness (Subpart D). It also references the 405(d) Health
+Industry Cybersecurity Practices (HICP) for network management and data
+protection.
+
+### References
+
+- HIPAA Security Rule (45 CFR Part 164): https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164
+- NIST SP 800-66 Rev 2: https://csrc.nist.gov/publications/detail/sp/800-66/rev-2/final
+- HHS HIPAA Security Rule guidance: https://www.hhs.gov/hipaa/for-professionals/security/
 
 ---
 
@@ -1411,14 +1729,70 @@ The 12 Requirements:
 11. **Test security of systems and networks regularly**
 12. **Support information security with organizational policies and programs**
 
+### Requirement Groupings
+
+The 12 requirements are organized into six control objectives:
+
+- **Build and Maintain a Secure Network and Systems** - Requirements 1-2
+- **Protect Account Data** - Requirements 3-4
+- **Maintain a Vulnerability Management Program** - Requirements 5-6
+- **Implement Strong Access Control Measures** - Requirements 7-9
+- **Regularly Monitor and Test Networks** - Requirements 10-11
+- **Maintain an Information Security Policy** - Requirement 12
+
+### Key Control Areas Audited
+
+- **Req 1 - Network Security Controls** - firewall/nftables presence and
+  posture, default-deny indicators, and traffic restrictions.
+- **Req 2 - Secure Configuration** - removal of vendor defaults, service
+  minimization, and secure system-hardening indicators.
+- **Req 3 - Protect Stored Account Data** - LUKS encryption at rest, key-
+  management indicators, and FIPS mode.
+- **Req 4 - Strong Cryptography in Transit** - TLS 1.2+/1.3 posture and SSH
+  cipher/MAC/KEX hardening.
+- **Req 5 - Anti-Malware** - antivirus/EDR presence and update posture.
+- **Req 6 - Secure Systems and Software** - patch automation and secure-SDLC
+  indicators.
+- **Req 7 - Least Privilege** - need-to-know access and privileged-account
+  restriction.
+- **Req 8 - Identify and Authenticate** - MFA, faillock lockout, and password
+  policy.
+- **Req 9 - Physical Access** - removable-media (USB) controls available at
+  the host level.
+- **Req 10 - Logging and Monitoring** - auditd with a ruleset,
+  log-file protection, time synchronization, and remote log forwarding.
+- **Req 11 - Security Testing** - vulnerability scanning and file-integrity
+  monitoring (FIM).
+- **Req 12 - Organizational Policy** - technical indicators supporting policy
+  and program requirements.
+
+### Scope and Limitation
+
+The module assesses host-level technical controls only, and only for the host
+it runs on. PCI DSS assessment additionally requires network-level validation
+(segmentation testing, ASV scans), cardholder-data-environment scoping, and
+organizational controls handled through a Qualified Security Assessor (QSA) or
+Self-Assessment Questionnaire (SAQ).
+
+### Target Audience
+
+Merchants, service providers, and any entity that stores, processes, or
+transmits cardholder data, plus their QSAs and internal security assessors.
+
 ### Implementation in Audit Tool
 
 The PCI-DSS module audits host-level technical controls aligning to all 12 PCI
-DSS v4.0.1 requirements: firewall (Req 1), secure configurations (Req 2), LUKS
+DSS v4.0.1 requirements: firewall (Req 1), secure configuration (Req 2), LUKS
 and FIPS (Req 3), TLS 1.2+ and SSH cipher hardening (Req 4), AV/EDR (Req 5),
 patch automation (Req 6), least privilege (Req 7), MFA and faillock (Req 8),
-USB controls (Req 9), auditd with comprehensive ruleset and remote forwarding
-(Req 10), vulnerability scanning and FIM (Req 11), policy indicators (Req 12).
+USB controls (Req 9), auditd with a ruleset and remote
+forwarding (Req 10), vulnerability scanning and FIM (Req 11), and policy
+indicators (Req 12).
+
+### References
+
+- PCI Security Standards Council: https://www.pcisecuritystandards.org/
+- PCI DSS Document Library: https://www.pcisecuritystandards.org/document_library/
 
 ---
 
@@ -1443,14 +1817,70 @@ Trust Services Criteria:
 - **Processing Integrity (PI)**
 - **Privacy (P)**
 
+### Trust Services Criteria Detail
+
+The Security category (Common Criteria) is mandatory for every SOC 2
+engagement; the other four categories are included based on the service
+commitments in scope:
+
+- **CC1 - Control Environment** - integrity, ethics, and governance
+  indicators.
+- **CC2 - Communication and Information** - security-relevant information flow.
+- **CC3 - Risk Assessment** - vulnerability identification and risk posture.
+- **CC4 - Monitoring Activities** - continuous monitoring and auditd/logging.
+- **CC5 - Control Activities** - configuration and control implementation.
+- **CC6 - Logical and Physical Access** - authentication, authorization,
+  least privilege, and access provisioning/deprovisioning.
+- **CC7 - System Operations** - detection, incident handling, and change
+  detection.
+- **CC8 - Change Management** - controlled change indicators.
+- **CC9 - Risk Mitigation** - risk-mitigation and vendor-risk indicators.
+- **A1 - Availability** - backups, capacity, and recovery indicators.
+- **C1 - Confidentiality** - encryption and confidentiality controls.
+- **PI1 - Processing Integrity** - file-integrity monitoring and data-integrity
+  controls.
+- **P - Privacy** - pseudonymization, secure erasure, and privacy indicators.
+
+### Key Control Areas Audited
+
+- **CC6 Logical Access** - SSH/PAM authentication posture, MFA, sudo/privilege
+  configuration, and account lifecycle.
+- **CC7 System Operations** - auditd detection depth, log forwarding, and
+  intrusion-detection indicators.
+- **CC8 Change Management** - configuration-tracking indicators (etckeeper and
+  similar).
+- **CC4 Monitoring** - continuous monitoring services and log review.
+- **A1 Availability** - backup tooling and recovery posture.
+- **C1 Confidentiality** - encryption at rest and in transit.
+- **PI Processing Integrity** - file-integrity monitoring baseline.
+- **P Privacy** - secure deletion and pseudonymization tooling.
+
+### Type I vs Type II
+
+A SOC 2 Type I report evaluates control design at a point in time; a Type II
+report evaluates operating effectiveness over a period (commonly 3-12 months).
+The module provides point-in-time technical evidence that supports either.
+
+### Target Audience
+
+Service organizations (SaaS, hosting, managed services) that need to
+demonstrate control over customer data to their customers and auditors, and
+the CPA firms performing the examination.
+
 ### Implementation in Audit Tool
 
-The SOC2 module audits host-level technical controls supporting all five
-trust principles. Common Criteria coverage: control environment (CC1),
+The SOC2 module audits host-level technical controls supporting all five trust
+service categories. Common Criteria coverage: control environment (CC1),
 communication (CC2), risk assessment (CC3), monitoring (CC4), control
 activities (CC5), logical access (CC6), system operations (CC7), change
-management (CC8), risk mitigation (CC9). Additional coverage: backups (A1),
-encryption (C1), FIM (PI), pseudonymization and erasure (P).
+management (CC8), and risk mitigation (CC9). Additional coverage: backups and
+recovery (A1), encryption (C1), file-integrity monitoring (PI1), and
+pseudonymization and secure erasure (P).
+
+### References
+
+- AICPA Trust Services Criteria: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+- AICPA SOC 2: https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
 
 ---
 
@@ -1527,7 +1957,7 @@ Common security controls across frameworks:
 
 | Framework | Control ID | Requirement |
 |-----------|-----------|-------------|
-| Core | Audit Logging | Comprehensive logging enabled |
+| Core | Audit Logging | Logging enabled |
 | CIS | 4.1 | auditd installed and enabled |
 | ISO 27001 | A.8.15 | Logging |
 | NIST 800-53 | AU-2 | Audit events |
