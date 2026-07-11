@@ -30,8 +30,13 @@ python3 linux_security_audit.py [OPTIONS]
 | `--list-modules` | | List all available modules and exit | |
 | `--parallel` | | Execute modules in parallel | |
 | `--workers` | | Number of parallel workers | Auto |
-| `--profile` | | Display performance statistics | |
-| `--log-level` | | Set logging level (DEBUG/INFO/WARNING/ERROR/CRITICAL) | `INFO` |
+| `--perf-profile` | | Display performance statistics (renamed from `--profile` in v3.7) | |
+| `--profile NAME` | | **NEW v3.7** (expanded v3.9): Apply per-distribution audit profile (generic, rhel9, rhel8, ubuntu24, ubuntu22, debian12, alpine, suse15, kali, mxlinux, mint, zorin, elementary, almalinux, rocky, centos, centosstream, fedora) | none |
+| `--list-profiles` | | **NEW v3.7**: List all available distribution profiles | |
+| `--split-reports` | | **NEW v3.8**: Generate a separate report per framework in `reports/by-framework/`, alongside the combined report | |
+| `--split-only` | | **NEW v3.8**: Generate only the per-framework reports (skip the combined report) | |
+| `--attack-surface` | | **NEW v3.8**: Generate an attack-surface assessment report (HTML + JSON) synthesizing exposure across all frameworks | |
+| `--log-level` | | Set logging level (DEBUG/INFO/WARNING/ERROR) | `INFO` |
 | `--log-file` | | Custom log file path | Auto (`logs/`) |
 | `--json-log` | | Enable JSON-structured log output | |
 | `--verbose` | `-v` | Enable verbose console output | |
@@ -42,6 +47,16 @@ python3 linux_security_audit.py [OPTIONS]
 | `--remediate-info` | | Remediate only INFO status issues | |
 | `--auto-remediate` | | Automatically remediate without prompting | |
 | `--remediation-file` | | JSON file with specific issues to remediate | |
+| `--no-cache` | | Disable the per-process helper cache (v3.6) | |
+| `--baseline` | | Path to a prior audit JSON for drift comparison (v3.7) | |
+| `--rollback-path` | | Path to write the generated rollback script (v3.7) | |
+| `--remediation-bundle` | | Apply a predefined remediation bundle (see `--list-bundles`) (v3.7) | |
+| `--list-bundles` | | List available remediation bundles and exit (v3.7) | |
+| `--asset-criticality` | | Asset criticality 1-10 for risk scoring (v3.7) | `5` |
+| `--show-risk-priority` | | Show the risk-prioritized findings list (v3.7) | |
+| `--show-correlations` | | Show cross-framework correlations in output (v3.7) | |
+| `--validate-results` | | Run strict result validation in the pipeline (v3.7) | |
+| `--threshold` | | Compliance pass/fail threshold percentage (v3.5) | `70.0` |
 
 ### Help and Information
 
@@ -59,18 +74,29 @@ python3 linux_security_audit.py --list-modules
 
 ### Available Modules
 
-The project includes 8 security framework modules:
+The project includes 16 security framework modules:
 
 | Module | Full Name | Check Count | Description |
 |--------|-----------|-------------|-------------|
-| `Core` | Core Security Baseline | 153 | Industry best practices and OS-specific security guidance |
-| `CIS` | CIS Benchmarks | 212 | Center for Internet Security benchmark compliance |
-| `CISA` | CISA Guidance | 147 | Cybersecurity and Infrastructure Security Agency best practices |
-| `ENISA` | ENISA Guidelines | 97 | European Union Agency for Cybersecurity standards |
-| `ISO27001` | ISO/IEC 27001 | 115 | International information security management standard |
-| `NIST` | NIST Frameworks | 172 | NIST 800-53, CSF 2.0, and 800-171 controls |
-| `NSA` | NSA Hardening | 144 | National Security Agency security configuration guides |
-| `STIG` | DISA STIGs | 167 | Defense Information Systems Agency Security Technical Implementation Guides |
+| `Core` | Core Security Baseline | 185 | Industry best practices, OS-specific hardening, and attack-surface hygiene |
+| `CIS` | CIS Benchmarks | 258 | Center for Internet Security benchmark + Controls v8 IG3 |
+| `CISA` | CISA Guidance | 196 | CISA CPGs, ZTMM, KEV, Stop Ransomware, Secure by Design |
+| `ENISA` | ENISA Guidelines | 142 | EU Agency for Cybersecurity + NIS2 + Cyber Resilience Act + DORA |
+| `ISO27001` | ISO/IEC 27001:2022 | 147 | Annex A controls + 27017/27018/27701 |
+| `NIST` | NIST Frameworks | 234 | NIST 800-53 R5, CSF 2.0, 800-171, 800-207, 800-161, SSDF 800-218 |
+| `NSA` | NSA Hardening | 193 | NSA guidance + CNSA 2.0 + K8s hardening + encrypted DNS + eBPF |
+| `STIG` | DISA STIGs | 205 | Defense Information Systems Agency Security Technical Implementation Guides |
+| `ACSC` | ACSC Essential Eight | 69 | Australian Cyber Security Centre Essential 8 + ISM (ML2/ML3) |
+| `CMMC` | CMMC 2.0 | 94 | CMMC 2.0 (L1/L2/L3) + NIST 800-171 Rev 3 + DFARS |
+| `DistBaseline` | Distribution Baselines | 90 | Per-distro hardening (Ubuntu USG / RHEL / SUSE / Arch) |
+| `EDR` | EDR / ATT&CK | 87 | EDR + MITRE ATT&CK + Sigma/YARA + cloud-native + forensics |
+| `GDPR` | GDPR Technical Controls | 75 | GDPR Art 32 + ePrivacy + breach notification |
+| `HIPAA` | HIPAA Security Rule | 114 | HIPAA Security Rule + 405(d) HICP + breach notification |
+| `PCI-DSS` | PCI DSS v4.0.1 | 110 | Payment Card Industry Data Security Standard (Req 1-12) |
+| `SOC2` | AICPA SOC 2 | 98 | SOC 2 Trust Service Criteria (CC1-CC9 + Availability/Confidentiality/PI/Privacy) |
+
+Module selectors are case-insensitive. The PCI-DSS module can be selected as
+`PCIDSS`, `PCI-DSS`, or `PCI`.
 
 ### Module Selection Examples
 
@@ -82,9 +108,9 @@ sudo python3 linux_security_audit.py
 sudo python3 linux_security_audit.py -m All
 ```
 
-**Use Case**: Comprehensive security assessment  
-**Time**: 3-5 minutes  
-**Checks**: 1,100+ security checks
+**Use Case**: Comprehensive security assessment
+**Time**: 3-5 minutes
+**Checks**: 2,297 security checks
 
 #### Run Single Module
 
@@ -99,8 +125,8 @@ sudo python3 linux_security_audit.py -m CIS
 sudo python3 linux_security_audit.py -m NIST
 ```
 
-**Use Case**: Focused assessment on specific framework  
-**Time**: 20-45 seconds per module  
+**Use Case**: Focused assessment on specific framework
+**Time**: 20-45 seconds per module
 **Checks**: 97-212 per module
 
 #### Run Multiple Specific Modules
@@ -146,6 +172,107 @@ sudo python3 linux_security_audit.py -m Core,CISA
 # Weekly comprehensive
 sudo python3 linux_security_audit.py -m All
 ```
+
+## Distribution Profiles (v3.7)
+
+Per-distribution **profiles** are filters that exclude inapplicable modules and category prefixes for a specific Linux distribution. Profiles are **subtractive only** - they never add or modify checks. The default behavior (no `--profile` flag) runs the full audit unchanged.
+
+### Available Profiles
+
+```bash
+sudo python3 linux_security_audit.py --list-profiles
+```
+
+| Profile | Applicable Distros | Excludes |
+|---------|--------------------|----------|
+| `generic` | any | nothing (no-op; useful for explicit pipeline declarations) |
+| `rhel9` | RHEL 9, AlmaLinux 9, Rocky 9, Oracle Linux 9, CentOS Stream 9 | Snap, Ubuntu Pro, AppArmor (Debian) categories |
+| `rhel8` | RHEL 8 family | Snap, Ubuntu Pro, AppArmor (Debian) categories |
+| `ubuntu24` | Ubuntu 24.04 | DNF, RPM, SELinux (RHEL-default) categories |
+| `kali` | Kali Linux | DNF, RPM, SELinux, Ubuntu Pro, Snap categories |
+| `mxlinux` | MX Linux | DNF, RPM, SELinux, Ubuntu Pro, Snap categories |
+| `mint` | Linux Mint | DNF, RPM, SELinux (RHEL-default) categories |
+| `zorin` | Zorin OS | DNF, RPM, SELinux (RHEL-default) categories |
+| `elementary` | elementary OS | DNF, RPM, SELinux (RHEL-default) categories |
+| `almalinux` | AlmaLinux 8/9 | Snap, Ubuntu Pro, AppArmor (Debian), APT categories |
+| `rocky` | Rocky Linux 8/9 | Snap, Ubuntu Pro, AppArmor (Debian), APT categories |
+| `centos` | CentOS Linux 7/8 (EOL) | Snap, Ubuntu Pro, AppArmor (Debian), APT categories |
+| `centosstream` | CentOS Stream 9/10 | Snap, Ubuntu Pro, AppArmor (Debian), APT categories |
+| `fedora` | Fedora (current) | Snap, Ubuntu Pro, AppArmor (Debian), APT categories |
+| `ubuntu22` | Ubuntu 22.04 | DNF, RPM, SELinux (RHEL-default) categories |
+| `debian12` | Debian 12 | DNF, RPM, Snap, Ubuntu Pro, SELinux (RHEL-default) categories |
+| `alpine` | Alpine Linux | DNF, RPM, Snap, Ubuntu Pro categories |
+| `suse15` | SLES 15, openSUSE Leap 15 | Snap, Ubuntu Pro, DNF, SELinux (RHEL-default) categories |
+
+### Usage Examples
+
+```bash
+# Run audit with RHEL-9 profile (filters Debian/Ubuntu-specific noise)
+sudo python3 linux_security_audit.py --profile rhel9
+
+# Combine with module selection
+sudo python3 linux_security_audit.py --modules CIS,STIG --profile ubuntu24
+
+# Combine with parallel execution
+sudo python3 linux_security_audit.py --parallel --profile debian12
+
+# Inspect what a profile filters
+sudo python3 linux_security_audit.py --list-profiles
+```
+
+### Security and Validation
+
+Profile names are validated against the regex `^[a-z][a-z0-9_-]{0,30}$` - injection attempts (`--profile "rhel9; rm -rf /"`), path traversal (`--profile "../etc/passwd"`), and unknown profile names are explicitly rejected with `exit code 2`. All profile data is hardcoded in `shared_components/profiles.py`; no external file loads, no `eval`, no JSON/YAML parsing is performed on user input.
+
+## Per-Framework Split Reports (v3.8)
+
+When you audit many frameworks at once, the combined report is comprehensive but can become long and hard for a single audience to digest. The `--split-reports` flag generates **one focused report per framework** in `reports/by-framework/`, alongside the combined all-in-one report.
+
+```bash
+# Combined report PLUS one report per framework
+sudo python3 linux_security_audit.py --modules CIS,STIG,PCIDSS,HIPAA --split-reports
+
+# Only the per-framework reports (skip the combined one)
+sudo python3 linux_security_audit.py --modules CIS,STIG,PCIDSS,HIPAA --split-only
+
+# Works for any output format
+sudo python3 linux_security_audit.py -f JSON --split-reports
+```
+
+Each split report contains only that framework's findings, with its own executive dashboard, compliance score, and remediation guidance - so the PCI-DSS team receives a PCI-DSS report, the HIPAA team receives a HIPAA report, and so on. Files are named `<FRAMEWORK>-Audit-<host>-<timestamp>.<ext>`.
+
+If only a single framework is selected, no split is performed (the combined report already is that framework's report).
+
+## Attack Surface Assessment (v3.8)
+
+The `--attack-surface` flag generates a separate **assessment-based** report that re-frames the audit findings around *exposure* rather than standards conformance. Where the compliance report answers "are we compliant with framework X?", the attack-surface report answers "where is this host exposed, and how badly?".
+
+```bash
+# Generate the attack-surface report alongside the normal report
+sudo python3 linux_security_audit.py --attack-surface
+
+# Combine with framework selection and split reports
+sudo python3 linux_security_audit.py --modules CORE,CIS,STIG,NIST --attack-surface --split-reports
+```
+
+The report synthesizes exposure-relevant findings from **every selected framework** plus the host-facts registry into ten attack-surface domains:
+
+1. **Network Exposure** - listeners, firewall posture, exposed services
+2. **Authentication & Access** - SSH, PAM, MFA, password policy
+3. **Privilege & Escalation** - sudo, SUID/SGID, capabilities
+4. **Filesystem Exposure** - world-writable files, permissions, mounts
+5. **Service & Daemon Surface** - running and legacy/cleartext services
+6. **Kernel & Boot Surface** - kernel hardening, module policy, boot integrity
+7. **Container & Orchestration** - Docker socket, Kubernetes exposure
+8. **Credential & Secret Exposure** - keys and secrets at rest
+9. **Cryptographic Posture** - FIPS, TLS, cipher strength
+10. **Detection & Response** - audit/logging/FIM coverage (low coverage raises *effective* exposure because intrusions go unnoticed)
+
+Each domain receives a severity-weighted exposure score (0-100, higher = more exposed) and rating (Minimal -> Low -> Moderate -> Elevated -> High), plus its top contributing findings. An overall exposure score and a cross-domain "Top Exposure Findings" table head the report. Output is written to `reports/Attack-Surface-<host>-<timestamp>.html` and `.json`.
+
+The CORE module contributes dedicated attack-surface enumeration checks (category `CORE - Attack Surface`): external-facing TCP/UDP listeners, legacy/cleartext service binaries, SUID/SGID and world-writable exposure summaries, container-socket exposure, and kernel-module lockdown state. CORE is the right home for these because it is the only non-framework-tied module.
+
+> **Note:** The attack-surface score is an *assessment aid*, not a compliance score. It is derived from the same findings shown in the compliance report, reorganized by exposure.
 
 ## Output Formats
 
@@ -922,7 +1049,7 @@ python3 linux_security_audit.py --list-bundles
 
 ### `--threshold N`
 
-Set the compliance score pass/fail threshold. Default is 70.0. Three scoring methods are computed: simple (pass percentage), weighted (severity-weighted), and severity-adjusted (weight × status credit).
+Set the compliance score pass/fail threshold. Default is 70.0. Three scoring methods are computed: simple (pass percentage), weighted (severity-weighted), and severity-adjusted (weight x status credit).
 
 ```bash
 sudo python3 linux_security_audit.py --threshold 85
@@ -930,4 +1057,4 @@ sudo python3 linux_security_audit.py --threshold 85
 
 ---
 
-[← Back to Quick Start](Quick-Start-Guide) | [Home](Home) | [Next: Output Reference →](Output-Reference)
+[<- Back to Quick Start](Quick-Start-Guide) | [Home](Home) | [Next: Output Reference ->](Output-Reference)
