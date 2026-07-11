@@ -38,8 +38,8 @@ flowchart TB
 
     subgraph MOD ["modules/ (16 frameworks)"]
         direction LR
-        ORIG["Original 8:<br/>Core - CIS - CISA - ENISA<br/>ISO27001 - NIST - NSA - STIG"]
-        NEW["Phase 3 (8):<br/>ACSC - CMMC - DistBaseline - EDR<br/>GDPR - HIPAA - PCI - SOC2"]
+        ORIG["Core - CIS - CISA - ENISA<br/>ISO27001 - NIST - NSA - STIG"]
+        NEW["ACSC - CMMC - DistBaseline - EDR<br/>GDPR - HIPAA - PCI-DSS - SOC2"]
     end
 
     subgraph OUT ["Outputs"]
