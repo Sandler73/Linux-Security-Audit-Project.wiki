@@ -63,12 +63,14 @@ The Linux Security Audit Project supports five output formats, each designed for
 
 ### Overview
 
-The HTML report is a fully self-contained, interactive web page. For real-world console output examples from each module and an HTML report preview, see the **[Examples](Examples)** page. Completely rewritten in v2.0 with 18+ features:
+The HTML report is a fully self-contained, interactive web page. For real-world console output examples from each module and an HTML report preview, see the **[Examples](Examples)** page. Completely rewritten in v2.0 and extended through v3.7 with 20+ features:
 
 - Executive Dashboard (SVG donut chart, clickable segments)
 - Compliance Overview (weighted, simple, severity-adjusted scores)
 - Host Identification (hostname, IP addresses, OS)
 - Compliance Matrix, Remediation Priority ranking
+- **Module Summary tiles (v3.7)** - color-banded grid (green >=90%, yellow 70-90%, orange 50-70%, red <50%) showing per-module score, pass/fail/warn/info/error counts, top severity badge, and anchor link to module section
+- **Top Priority Findings (v3.7)** - top 10 non-Pass results sorted by severity (Critical -> High -> Medium -> Low -> Informational) then status (Fail -> Warning -> Info), displayed above the per-module detail tables
 - Column Resizing, In-Column Filtering, Column Visibility toggles
 - Global Search (include/exclude), Multi-Format Export (CSV/Excel/JSON/XML/TXT)
 - Row Selection, Dark/Light Theme, Print CSS, Table of Contents
@@ -126,7 +128,7 @@ Visual dashboard with key metrics:
 
 **Example**:
 ```
-Total Checks:    1,174
+Total Checks:    2,297
 Passed:          892 (76%)
 Failed:          156 (13%)
 Warnings:        98 (8%)
@@ -157,7 +159,40 @@ Errors:          0 (0%)
 - **Export All to JSON**: Download complete audit results
 - **Export Selected to JSON**: Download only checked items (for selective remediation)
 
-#### 4. Results Table
+#### 4. Module Summary Tiles (v3.7)
+
+A grid of compact tiles, one per module, that gives an at-a-glance health view without scanning the detail tables. Tiles are color-banded:
+
+| Health Band | Score Range | Border Color |
+|-------------|-------------|--------------|
+| Green       | >= 90% pass  | `#2e7d32` |
+| Yellow      | 70 - 90%    | `#fbc02d` |
+| Orange      | 50 - 70%    | `#ef6c00` |
+| Red         | < 50%       | `#c62828` |
+
+Each tile shows:
+
+- **Module name** and **top severity** badge (Critical / High / Medium / Low / Informational)
+- **Compliance score** as a large percentage
+- **Pass / Fail / Warn / Info / Error counts** in colored monospace
+- **Total checks** in the module
+- **Anchor link** to the corresponding per-module section in the report
+
+Tile clicks scroll directly to the module's detail table. Layout uses CSS grid with a `minmax(200px, 1fr)` template, so tiles reflow responsively.
+
+#### 5. Top Priority Findings (v3.7)
+
+The top 10 non-Pass findings, sorted by:
+
+1. **Severity rank** - Critical > High > Medium > Low > Informational
+2. **Status priority** - Fail > Warning > Info
+3. **Module name** (stable order for ties)
+
+Each row shows the severity badge, status badge, module, category, and a truncated message (<=140 chars). Color-coded badges match the donut-chart palette so visual scanning is consistent across the report.
+
+If the audit produced no non-Pass results (rare on real systems), the section displays a friendly "all checks succeeded" placeholder instead of an empty table.
+
+#### 6. Results Table
 
 Sortable, filterable table with the following columns:
 
@@ -197,7 +232,7 @@ function searchTable() {
     var input = document.getElementById("searchInput");
     var filter = input.value.toLowerCase();
     var rows = document.querySelectorAll("#resultsTable tbody tr");
-    
+
     rows.forEach(function(row) {
         var text = row.textContent.toLowerCase();
         row.style.display = text.includes(filter) ? "" : "none";
@@ -223,12 +258,12 @@ function exportSelected() {
             timestamp: row.cells[7].textContent
         });
     });
-    
+
     var json = JSON.stringify({
-        execution_info: {...},
+        executionInfo: {...},
         results: selected
     }, null, 2);
-    
+
     downloadJSON(json, 'Selected-Report-' + timestamp + '.json');
 }
 ```
@@ -304,14 +339,14 @@ The HTML report adapts to different screen sizes:
         <h1>Linux Security Audit Report</h1>
         <p>Hostname: server01.example.com | Date: 2025-01-07 14:30:22</p>
     </div>
-    
+
     <div class="stats">
-        <div class="stat-box">Total: 1,174</div>
+        <div class="stat-box">Total: 2,297</div>
         <div class="stat-box" style="background-color: #d4edda;">Pass: 892</div>
         <div class="stat-box" style="background-color: #f8d7da;">Fail: 156</div>
         <!-- ... more stats ... -->
     </div>
-    
+
     <div class="controls">
         <button onclick="filterStatus('all')">Show All</button>
         <button onclick="filterStatus('Fail')">Failed Only</button>
@@ -319,18 +354,18 @@ The HTML report adapts to different screen sizes:
         <button onclick="toggleTheme()">Toggle Theme</button>
         <button onclick="exportSelected()">Export Selected</button>
     </div>
-    
+
     <table id="resultsTable">
         <thead>
             <tr>
                 <th><input type="checkbox" onclick="selectAll(this)"></th>
-                <th onclick="sortTable(1)">Module ▼</th>
-                <th onclick="sortTable(2)">Category ▼</th>
-                <th onclick="sortTable(3)">Status ▼</th>
-                <th onclick="sortTable(4)">Message ▼</th>
+                <th onclick="sortTable(1)">Module v</th>
+                <th onclick="sortTable(2)">Category v</th>
+                <th onclick="sortTable(3)">Status v</th>
+                <th onclick="sortTable(4)">Message v</th>
                 <th>Details</th>
                 <th>Remediation</th>
-                <th onclick="sortTable(7)">Timestamp ▼</th>
+                <th onclick="sortTable(7)">Timestamp v</th>
             </tr>
         </thead>
         <tbody>
@@ -347,7 +382,7 @@ The HTML report adapts to different screen sizes:
             <!-- ... more rows ... -->
         </tbody>
     </table>
-    
+
     <script>
         function filterStatus(status) { /* ... */ }
         function searchTable() { /* ... */ }
@@ -359,6 +394,29 @@ The HTML report adapts to different screen sizes:
 </body>
 </html>
 ```
+
+## Per-Framework Split Reports (v3.8)
+
+With `--split-reports`, in addition to the combined report the tool writes one report per framework to `reports/by-framework/`, named `<FRAMEWORK>-Audit-<host>-<timestamp>.<ext>`. Each split report is a complete, standalone report for that single framework - same structure as the combined report (executive dashboard, module summary tile, compliance score, priority findings, detailed results) but scoped to one framework's findings only.
+
+Use `--split-only` to skip the combined report and produce just the per-framework set. Splitting applies to whichever `--output-format` is selected (HTML, CSV, JSON, XML). If only one framework is selected, no split occurs because the combined report already represents that single framework.
+
+This is intended for distribution to different audiences: each framework owner receives a digestible report containing only their relevant data, rather than a single large multi-framework document.
+
+## Attack Surface Assessment Report (v3.8)
+
+With `--attack-surface`, the tool writes a dedicated assessment report to `reports/Attack-Surface-<host>-<timestamp>.html` (and a companion `.json`). Unlike the compliance reports, this report is organized by **exposure** rather than by framework or control.
+
+Structure:
+
+- **Overall exposure dial** - a 0-100 severity-weighted score with a Minimal/Low/Moderate/Elevated/High rating
+- **Host summary** - distribution, firewall, external listener count, MAC framework, auditd state, FIM tool, container runtime (from the host-facts registry)
+- **Top Exposure Findings** - the highest-contributing non-passing findings across all domains, with severity, status, module, and the domain(s) each maps to
+- **Exposure by Domain** - ten domain cards (Network, Authentication, Privilege, Filesystem, Service, Kernel, Container, Credentials, Cryptography, Detection), each with its own exposure score, rating, finding counts, and top contributing findings
+
+The JSON companion contains the full structured assessment (`overall_score`, `overall_rating`, `domains[]` with per-domain scores and findings, and `highlights[]`) for SIEM ingestion or dashboarding.
+
+The assessment is **derived from the same findings** shown in the compliance reports - it does not run duplicate checks. It reads each finding's category, message, and severity to map it onto the relevant exposure domain(s) and weights non-passing findings by severity. It is an assessment aid, not a compliance score.
 
 ## CSV Format
 
@@ -409,7 +467,7 @@ The CSV format is fully compatible with:
 - Apple Numbers
 
 **Opening in Excel**:
-1. File → Open → Select CSV file
+1. File -> Open -> Select CSV file
 2. Excel automatically detects delimiters
 3. All columns import correctly
 
@@ -466,9 +524,10 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
 
 ```json
 {
-  "execution_info": {
+  "executionInfo": {
     "hostname": "string",
     "os_version": "string",
+    "ip_addresses": ["string"],
     "scan_date": "string",
     "duration": "string",
     "modules_run": ["string"],
@@ -477,7 +536,11 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
     "fail_count": integer,
     "warning_count": integer,
     "info_count": integer,
-    "error_count": integer
+    "error_count": integer,
+    "compliance_scores": {
+      "overall": { "simple_pct": number, "weighted_pct": number, "severity_weighted_pct": number, "threshold": number, "threshold_result": "string" },
+      "modules": { "<ModuleName>": { "simple_pct": number, "weighted_pct": number, "severity_weighted_pct": number, "total_checks": integer } }
+    }
   },
   "results": [
     {
@@ -487,11 +550,16 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
       "message": "string",
       "details": "string",
       "remediation": "string",
+      "severity": "string",
+      "cross_references": { "<framework>": "<control-id>" },
       "timestamp": "string"
     }
   ]
 }
 ```
+
+> The top-level key is `executionInfo` (camelCase). Each result carries all
+> nine `AuditResult` fields, including `severity` and `cross_references`.
 
 ### Complete Example
 
@@ -499,7 +567,7 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
 
 ```json
 {
-  "execution_info": {
+  "executionInfo": {
     "hostname": "server01.example.com",
     "os_version": "Linux 5.15.0-91-generic",
     "scan_date": "2025-01-07 14:30:22",
@@ -529,6 +597,8 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
       "message": "Operating System identified",
       "details": "Ubuntu 24.04 LTS (Noble Numbat) detected - Debian family",
       "remediation": "",
+      "severity": "Medium",
+      "cross_references": {},
       "timestamp": "2025-01-07 14:30:22"
     },
     {
@@ -537,7 +607,9 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
       "status": "Fail",
       "message": "Root login is enabled",
       "details": "SSH configuration allows direct root login which is a security risk. Found: PermitRootLogin yes",
-      "remediation": "sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && systemctl restart sshd",
+      "remediation": "Disable direct root login over SSH. Set in /etc/ssh/sshd_config (or a drop-in under /etc/ssh/sshd_config.d/): PermitRootLogin no. Apply with: systemctl reload sshd",
+      "severity": "High",
+      "cross_references": { "CIS": "5.2.7", "STIG": "V-230296", "NIST": "AC-6" },
       "timestamp": "2025-01-07 14:30:25"
     },
     {
@@ -566,21 +638,23 @@ JavaScript Object Notation - structured data format ideal for APIs, automation, 
 
 | Field | Type | Nullable | Description |
 |-------|------|----------|-------------|
-| execution_info | Object | No | Metadata about the audit execution |
-| execution_info.hostname | String | No | System hostname |
-| execution_info.os_version | String | No | Operating system and kernel version |
-| execution_info.scan_date | String | No | ISO 8601 datetime |
-| execution_info.duration | String | No | Execution time (HH:MM:SS) |
-| execution_info.modules_run | Array[String] | No | List of executed modules |
-| execution_info.total_checks | Integer | No | Total number of checks performed |
-| execution_info.*_count | Integer | No | Count by status type |
+| executionInfo | Object | No | Metadata about the audit execution |
+| executionInfo.hostname | String | No | System hostname |
+| executionInfo.os_version | String | No | Operating system and kernel version |
+| executionInfo.scan_date | String | No | ISO 8601 datetime |
+| executionInfo.duration | String | No | Execution time (HH:MM:SS) |
+| executionInfo.modules_run | Array[String] | No | List of executed modules |
+| executionInfo.total_checks | Integer | No | Total number of checks performed |
+| executionInfo.*_count | Integer | No | Count by status type |
 | results | Array[Object] | No | Array of check results |
 | results[].module | String | No | Security framework name |
 | results[].category | String | No | Security area |
 | results[].status | String | No | Pass/Fail/Warning/Info/Error |
 | results[].message | String | No | Brief description |
 | results[].details | String | Yes | Detailed explanation (can be empty) |
-| results[].remediation | String | Yes | Fix command (can be empty for Pass) |
+| results[].remediation | String | Yes | Fix command/guidance (can be empty for Pass) |
+| results[].severity | String | No | Critical/High/Medium/Low/Informational |
+| results[].cross_references | Object | Yes | Map of framework -> control ID (can be empty) |
 | results[].timestamp | String | No | ISO 8601 datetime |
 
 ### Processing Examples
@@ -595,8 +669,8 @@ with open('security-audit-20250107.json', 'r') as f:
     audit_data = json.load(f)
 
 # Get summary statistics
-print(f"Total Checks: {audit_data['execution_info']['total_checks']}")
-print(f"Failed: {audit_data['execution_info']['fail_count']}")
+print(f"Total Checks: {audit_data['executionInfo']['total_checks']}")
+print(f"Failed: {audit_data['executionInfo']['fail_count']}")
 
 # Filter failed checks
 failed_checks = [r for r in audit_data['results'] if r['status'] == 'Fail']
@@ -618,7 +692,7 @@ for module, checks in by_module.items():
 
 ```bash
 # Count failed checks
-jq '.execution_info.fail_count' security-audit-20250107.json
+jq '.executionInfo.fail_count' security-audit-20250107.json
 
 # List all failed check messages
 jq '.results[] | select(.status=="Fail") | .message' security-audit-20250107.json
@@ -630,7 +704,7 @@ jq '.results[] | select(.status=="Fail") | .remediation' security-audit-20250107
 jq '.results | group_by(.module) | map({module: .[0].module, count: length})' security-audit-20250107.json
 
 # Export only Core module failures
-jq '{execution_info, results: [.results[] | select(.module=="Core" and .status=="Fail")]}' security-audit-20250107.json
+jq '{executionInfo, results: [.results[] | select(.module=="Core" and .status=="Fail")]}' security-audit-20250107.json
 ```
 
 #### JavaScript - Web API Integration
@@ -641,12 +715,12 @@ fetch('https://api.example.com/audit/latest')
   .then(response => response.json())
   .then(data => {
     // Display summary
-    console.log(`Total: ${data.execution_info.total_checks}`);
-    console.log(`Failed: ${data.execution_info.fail_count}`);
-    
+    console.log(`Total: ${data.executionInfo.total_checks}`);
+    console.log(`Failed: ${data.executionInfo.fail_count}`);
+
     // Filter critical issues
     const critical = data.results.filter(r => r.status === 'Fail');
-    
+
     // Send alerts
     critical.forEach(issue => {
       sendAlert({
@@ -665,7 +739,7 @@ When exporting selected issues from HTML report, the JSON structure is identical
 
 ```json
 {
-  "execution_info": {
+  "executionInfo": {
     "hostname": "server01.example.com",
     "scan_date": "2025-01-07 14:30:22"
   },
@@ -676,7 +750,9 @@ When exporting selected issues from HTML report, the JSON structure is identical
       "status": "Fail",
       "message": "Root login is enabled",
       "details": "SSH configuration allows direct root login",
-      "remediation": "sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && systemctl restart sshd",
+      "remediation": "Disable direct root login over SSH. Set in /etc/ssh/sshd_config (or a drop-in under /etc/ssh/sshd_config.d/): PermitRootLogin no. Apply with: systemctl reload sshd",
+      "severity": "High",
+      "cross_references": { "CIS": "5.2.7", "STIG": "V-230296", "NIST": "AC-6" },
       "timestamp": "2025-01-07 14:30:25"
     }
   ]
@@ -697,106 +773,106 @@ Extensible Markup Language format for enterprise tools, legacy systems, and SIEM
 ### File Structure
 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <security_audit>
-  <execution_info>
+  <metadata>
+    <export_date>string (ISO 8601)</export_date>
     <hostname>string</hostname>
-    <os_version>string</os_version>
+    <ip_addresses>string</ip_addresses>
+    <operating_system>string</operating_system>
     <scan_date>string</scan_date>
     <duration>string</duration>
-    <modules_run>
-      <module>string</module>
-    </modules_run>
     <total_checks>integer</total_checks>
     <pass_count>integer</pass_count>
     <fail_count>integer</fail_count>
     <warning_count>integer</warning_count>
     <info_count>integer</info_count>
     <error_count>integer</error_count>
-  </execution_info>
-  <results>
-    <r>
+  </metadata>
+  <events>
+    <event>
+      <timestamp>string</timestamp>
       <module>string</module>
-      <category>string</category>
       <status>string</status>
+      <severity>string</severity>
+      <category>string</category>
       <message>string</message>
       <details>string</details>
       <remediation>string</remediation>
-      <timestamp>string</timestamp>
-    </r>
-  </results>
+    </event>
+  </events>
 </security_audit>
 ```
+
+> The XML root is `<security_audit>` with a `<metadata>` block and an
+> `<events>` list of `<event>` elements. Note that XML uses `<metadata>` /
+> `<operating_system>` (not `execution_info` / `os_version`) and groups
+> findings under `<events>`/`<event>`.
 
 ### Complete Example
 
 **File**: `security-audit-20250107.xml`
 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <security_audit>
-  <execution_info>
+  <metadata>
+    <export_date>2026-06-13T14:30:22.123456</export_date>
     <hostname>server01.example.com</hostname>
-    <os_version>Linux 5.15.0-91-generic</os_version>
-    <scan_date>2025-01-07 14:30:22</scan_date>
+    <ip_addresses>10.0.2.15</ip_addresses>
+    <operating_system>Ubuntu 24.04.4 LTS</operating_system>
+    <scan_date>2026-06-13 14:30:22</scan_date>
     <duration>0:03:45</duration>
-    <modules_run>
-      <module>CIS</module>
-      <module>CISA</module>
-      <module>CORE</module>
-      <module>ENISA</module>
-      <module>ISO27001</module>
-      <module>NIST</module>
-      <module>NSA</module>
-      <module>STIG</module>
-    </modules_run>
-    <total_checks>1174</total_checks>
-    <pass_count>892</pass_count>
-    <fail_count>156</fail_count>
-    <warning_count>98</warning_count>
-    <info_count>28</info_count>
+    <total_checks>2297</total_checks>
+    <pass_count>1290</pass_count>
+    <fail_count>430</fail_count>
+    <warning_count>320</warning_count>
+    <info_count>257</info_count>
     <error_count>0</error_count>
-  </execution_info>
-  <results>
-    <r>
-      <module>Core</module>
-      <category>OS Detection</category>
+  </metadata>
+  <events>
+    <event>
+      <timestamp>2026-06-13 14:30:22</timestamp>
+      <module>CORE</module>
       <status>Pass</status>
-      <message>Operating System identified</message>
-      <details>Ubuntu 24.04 LTS (Noble Numbat) detected - Debian family</details>
-      <remediation></remediation>
-      <timestamp>2025-01-07 14:30:22</timestamp>
-    </r>
-    <r>
-      <module>Core</module>
-      <category>SSH Security</category>
+      <severity>Medium</severity>
+      <category>CORE - OS Detection</category>
+      <message>CORE-OS-001: Operating system identified</message>
+      <details>ubuntu 24.04.4 LTS (Noble Numbat) (debian)</details>
+      <remediation>OS detection successful</remediation>
+    </event>
+    <event>
+      <timestamp>2026-06-13 14:30:25</timestamp>
+      <module>CORE</module>
       <status>Fail</status>
+      <severity>High</severity>
+      <category>CORE - SSH</category>
       <message>Root login is enabled</message>
-      <details>SSH configuration allows direct root login which is a security risk. Found: PermitRootLogin yes</details>
-      <remediation>sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config &amp;&amp; systemctl restart sshd</remediation>
-      <timestamp>2025-01-07 14:30:25</timestamp>
-    </r>
-    <r>
+      <details>SSH configuration allows direct root login. Found: PermitRootLogin yes</details>
+      <remediation>Disable direct root login over SSH. In /etc/ssh/sshd_config (or a drop-in): PermitRootLogin no. Apply with: systemctl reload sshd</remediation>
+    </event>
+    <event>
+      <timestamp>2026-06-13 14:30:30</timestamp>
       <module>CIS</module>
-      <category>Filesystem Configuration</category>
       <status>Warning</status>
-      <message>Separate /tmp partition not found</message>
-      <details>/tmp is not on a separate partition. CIS recommends separate partitions for better security isolation.</details>
-      <remediation>Create and mount /tmp as a separate partition with nodev,noexec,nosuid options</remediation>
-      <timestamp>2025-01-07 14:30:30</timestamp>
-    </r>
-  </results>
+      <severity>Medium</severity>
+      <category>CIS 1.1 - Filesystem</category>
+      <message>1.1.2 Separate /tmp partition not found</message>
+      <details>/tmp is not on a separate partition. CIS recommends a separate partition for isolation.</details>
+      <remediation>Create and mount /tmp as a separate partition with nodev,nosuid,noexec options</remediation>
+    </event>
+  </events>
 </security_audit>
 ```
 
 ### Special Characters
 
 XML entities are automatically escaped:
-- `&` → `&amp;`
-- `<` → `&lt;`
-- `>` → `&gt;`
-- `"` → `&quot;`
-- `'` → `&apos;`
+- `&` -> `&amp;`
+- `<` -> `&lt;`
+- `>` -> `&gt;`
+- `"` -> `&quot;`
+- `'` -> `&apos;`
 
 ### Processing Examples
 
@@ -809,14 +885,14 @@ import xml.etree.ElementTree as ET
 tree = ET.parse('security-audit-20250107.xml')
 root = tree.getroot()
 
-# Get execution info
-exec_info = root.find('execution_info')
-print(f"Hostname: {exec_info.find('hostname').text}")
-print(f"Total Checks: {exec_info.find('total_checks').text}")
-print(f"Failed: {exec_info.find('fail_count').text}")
+# Get metadata
+meta = root.find('metadata')
+print(f"Hostname: {meta.find('hostname').text}")
+print(f"Total Checks: {meta.find('total_checks').text}")
+print(f"Failed: {meta.find('fail_count').text}")
 
-# Iterate through results
-for result in root.find('results'):
+# Iterate through events
+for result in root.find('events'):
     status = result.find('status').text
     if status == 'Fail':
         module = result.find('module').text
@@ -828,10 +904,10 @@ for result in root.find('results'):
 
 ```xpath
 <!-- Count failed checks -->
-count(//r[status='Fail'])
+count(//event[status='Fail'])
 
 <!-- Get all SSH-related issues -->
-//r[contains(category, 'SSH')]
+//event[contains(category, 'SSH')]
 
 <!-- Get remediation commands for failed checks -->
 //r[status='Fail']/remediation/text()
@@ -880,9 +956,9 @@ Real-time terminal output with ANSI color coding for immediate visual feedback.
 [+] All prerequisites met
 
 [*] Discovering security modules...
-[+] Found 8 modules: CIS, CISA, CORE, ENISA, ISO27001, NIST, NSA, STIG
+[+] Found 16 modules: ACSC, CIS, CISA, CMMC, CORE, DISTBASELINE, EDR, ENISA, GDPR, HIPAA, ISO27001, NIST, NSA, PCI, SOC2, STIG
 
-[*] Modules to execute: CIS, CISA, CORE, ENISA, ISO27001, NIST, NSA, STIG
+[*] Modules to execute: ACSC, CIS, CISA, CMMC, CORE, DISTBASELINE, EDR, ENISA, GDPR, HIPAA, ISO27001, NIST, NSA, PCI, SOC2, STIG
 
 [*] Executing module: CORE
 [PASS]    Core - OS Detection: Operating System identified
@@ -891,7 +967,7 @@ Real-time terminal output with ANSI color coding for immediate visual feedback.
 [PASS]    Core - Password Policy: Password aging is configured
 [WARNING] Core - System Updates: Security updates available
 ...
-[+] Module CORE completed: 153 checks
+[+] Module CORE completed: 182 checks
 
 ====================================================================================================
                                  AUDIT SUMMARY
@@ -914,10 +990,10 @@ Duration:        0:03:45
 
 | Status | Color | ANSI Code | Visual Indicator |
 |--------|-------|-----------|------------------|
-| Pass | Green | `\033[92m` | ✓ or [PASS] |
-| Fail | Red | `\033[91m` | ✗ or [FAIL] |
-| Warning | Yellow | `\033[93m` | ⚠ or [WARNING] |
-| Info | Cyan | `\033[96m` | ℹ or [INFO] |
+| Pass | Green | `\033[92m` |  or [PASS] |
+| Fail | Red | `\033[91m` |  or [FAIL] |
+| Warning | Yellow | `\033[93m` |  or [WARNING] |
+| Info | Cyan | `\033[96m` | i or [INFO] |
 | Error | Magenta | `\033[95m` | ! or [ERROR] |
 | Header | Cyan | `\033[96m` | [*] |
 | Success | Green | `\033[92m` | [+] |
@@ -943,7 +1019,7 @@ Duration:        0:03:45
 #### 3. Module Discovery
 ```
 [*] Discovering security modules...
-[+] Found 8 modules: CIS, CISA, CORE, ENISA, ISO27001, NIST, NSA, STIG
+[+] Found 16 modules: ACSC, CIS, CISA, CMMC, CORE, DISTBASELINE, EDR, ENISA, GDPR, HIPAA, ISO27001, NIST, NSA, PCI, SOC2, STIG
 ```
 
 #### 4. Module Execution
@@ -952,7 +1028,7 @@ Duration:        0:03:45
 [PASS]    Core - OS Detection: Operating System identified
 [FAIL]    Core - SSH Security: Root login is enabled
 ...
-[+] Module CORE completed: 153 checks
+[+] Module CORE completed: 182 checks
 ```
 
 #### 5. Summary Statistics
@@ -1014,8 +1090,8 @@ sudo python3 linux_security_audit.py -f Console | ansi2txt > audit-clean.txt
 
 ### Module
 
-**Type**: String  
-**Values**: `Core`, `CIS`, `CISA`, `ENISA`, `ISO27001`, `NIST`, `NSA`, `STIG`  
+**Type**: String
+**Values**: `Core`, `CIS`, `CISA`, `ENISA`, `ISO27001`, `NIST`, `NSA`, `STIG`
 **Description**: Security framework or standard being evaluated
 
 **Examples**:
@@ -1025,7 +1101,7 @@ sudo python3 linux_security_audit.py -f Console | ansi2txt > audit-clean.txt
 
 ### Category
 
-**Type**: String  
+**Type**: String
 **Description**: Specific security area or control family within the module
 
 **Examples**:
@@ -1037,15 +1113,15 @@ sudo python3 linux_security_audit.py -f Console | ansi2txt > audit-clean.txt
 
 ### Status
 
-**Type**: String (Enum)  
-**Values**: `Pass`, `Fail`, `Warning`, `Info`, `Error`  
+**Type**: String (Enum)
+**Values**: `Pass`, `Fail`, `Warning`, `Info`, `Error`
 **Description**: Result of the security check
 
 See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Message
 
-**Type**: String  
+**Type**: String
 **Description**: Brief, human-readable description of the finding (typically 1 sentence)
 
 **Examples**:
@@ -1056,7 +1132,7 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Details
 
-**Type**: String (Optional)  
+**Type**: String (Optional)
 **Description**: Detailed explanation of the finding, including context and impact
 
 **Examples**:
@@ -1066,7 +1142,7 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Remediation
 
-**Type**: String (Optional)  
+**Type**: String (Optional)
 **Description**: Command(s) to fix the issue (empty for Pass status)
 
 **Format**: Shell command(s), typically using `&&` for command chaining
@@ -1080,8 +1156,8 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Timestamp
 
-**Type**: String (ISO 8601)  
-**Format**: `YYYY-MM-DD HH:MM:SS`  
+**Type**: String (ISO 8601)
+**Format**: `YYYY-MM-DD HH:MM:SS`
 **Description**: Date and time when the check was performed
 
 **Examples**:
@@ -1092,8 +1168,8 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Pass
 
-**Meaning**: Security check passed successfully  
-**Color**: Green  
+**Meaning**: Security check passed successfully
+**Color**: Green
 **Action Required**: None
 
 **Interpretation**: The system meets the security requirement for this check.
@@ -1106,8 +1182,8 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Fail
 
-**Meaning**: Critical security vulnerability or misconfiguration detected  
-**Color**: Red  
+**Meaning**: Critical security vulnerability or misconfiguration detected
+**Color**: Red
 **Action Required**: **Immediate remediation recommended**
 
 **Interpretation**: The system has a security weakness that should be addressed.
@@ -1122,8 +1198,8 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Warning
 
-**Meaning**: Potential security concern or best practice violation  
-**Color**: Yellow  
+**Meaning**: Potential security concern or best practice violation
+**Color**: Yellow
 **Action Required**: **Review and consider remediation**
 
 **Interpretation**: The system configuration could be improved for better security posture.
@@ -1138,8 +1214,8 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Info
 
-**Meaning**: Informational finding about system configuration  
-**Color**: Cyan  
+**Meaning**: Informational finding about system configuration
+**Color**: Cyan
 **Action Required**: **Awareness only**
 
 **Interpretation**: Configuration information that may be useful for security awareness.
@@ -1154,8 +1230,8 @@ See [Status Codes](#status-codes) section for detailed definitions.
 
 ### Error
 
-**Meaning**: Check could not be completed  
-**Color**: Magenta  
+**Meaning**: Check could not be completed
+**Color**: Magenta
 **Action Required**: **Investigate**
 
 **Interpretation**: The check failed to execute, possibly due to permissions, missing files, or system issues.
@@ -1264,4 +1340,4 @@ This ensures only the user can read sensitive security information.
 
 ---
 
-[← Back to Usage Guide](Usage-Guide) | [Home](Home) | [Next: Examples →](Examples)
+[<- Back to Usage Guide](Usage-Guide) | [Home](Home) | [Next: Examples ->](Examples)
