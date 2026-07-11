@@ -1,6 +1,6 @@
 # Usage Guide
 
-This comprehensive guide covers all aspects of using the Linux Security Audit Project, from basic commands to advanced workflows.
+This guide covers all aspects of using the Linux Security Audit Project, from basic commands to advanced workflows.
 
 ## Table of Contents
 
@@ -108,7 +108,7 @@ sudo python3 linux_security_audit.py
 sudo python3 linux_security_audit.py -m All
 ```
 
-**Use Case**: Comprehensive security assessment
+**Use Case**: Full security assessment
 **Time**: 3-5 minutes
 **Checks**: 2,297 security checks
 
@@ -169,7 +169,7 @@ sudo python3 linux_security_audit.py -m ISO27001,ENISA,CIS
 # Lightweight daily checks
 sudo python3 linux_security_audit.py -m Core,CISA
 
-# Weekly comprehensive
+# Weekly full audit
 sudo python3 linux_security_audit.py -m All
 ```
 
@@ -226,7 +226,7 @@ Profile names are validated against the regex `^[a-z][a-z0-9_-]{0,30}$` - inject
 
 ## Per-Framework Split Reports (v3.8)
 
-When you audit many frameworks at once, the combined report is comprehensive but can become long and hard for a single audience to digest. The `--split-reports` flag generates **one focused report per framework** in `reports/by-framework/`, alongside the combined all-in-one report.
+When you audit many frameworks at once, the combined report covers everything but can become long and hard for a single audience to digest. The `--split-reports` flag generates **one focused report per framework** in `reports/by-framework/`, alongside the combined all-in-one report.
 
 ```bash
 # Combined report PLUS one report per framework
@@ -758,7 +758,7 @@ Set up regular security monitoring.
 # Daily audit at 2 AM
 0 2 * * * root /usr/bin/python3 /opt/security-audit/linux_security_audit.py -f JSON -o /var/log/security/audit-$(date +\%Y\%m\%d).json >> /var/log/security/audit.log 2>&1
 
-# Weekly comprehensive HTML report on Sundays at 3 AM
+# Weekly full audit HTML report on Sundays at 3 AM
 0 3 * * 0 root /usr/bin/python3 /opt/security-audit/linux_security_audit.py -o /var/reports/weekly-audit-$(date +\%Y\%m\%d).html >> /var/log/security/audit.log 2>&1
 ```
 
