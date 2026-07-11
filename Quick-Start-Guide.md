@@ -99,7 +99,7 @@ sudo python3 linux_security_audit.py
 ```
 
 This command:
-- Runs **all 8 security modules** (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG)
+- Runs **all 16 security modules** (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG, ACSC, CMMC, DistBaseline, EDR, GDPR, HIPAA, PCI, SOC2)
 - Generates an **interactive HTML report**
 - Automatically opens the report in your default browser
 - Performs **1000+ security checks**
@@ -120,17 +120,17 @@ During execution, you'll see:
 [+] All prerequisites met
 
 [*] Discovering security modules...
-[+] Found 8 modules: CIS, CISA, CORE, ENISA, ISO27001, NIST, NSA, STIG
+[+] Found 16 modules: ACSC, CIS, CISA, CMMC, CORE, DISTBASELINE, EDR, ENISA, GDPR, HIPAA, ISO27001, NIST, NSA, PCI-DSS, SOC2, STIG
 
-[*] Modules to execute: CIS, CISA, CORE, ENISA, ISO27001, NIST, NSA, STIG
+[*] Modules to execute: ACSC, CIS, CISA, CMMC, CORE, DISTBASELINE, EDR, ENISA, GDPR, HIPAA, ISO27001, NIST, NSA, PCI, SOC2, STIG
 
 [*] Executing module: CIS
     Running CIS Benchmarks checks...
-[+] Module CIS completed: 203 checks
+[+] Module CIS completed: 258 checks
 
 [*] Executing module: CISA
     Running CISA cybersecurity guidance checks...
-[+] Module CISA completed: 142 checks
+[+] Module CISA completed: 196 checks
 
 ... (continues for all modules)
 
@@ -155,6 +155,23 @@ Duration:        0:03:45
 [+] Audit completed successfully!
 [*] GitHub: https://github.com/Sandler73/Linux-Security-Audit-Project.git
 ```
+
+## Distribution Profiles (v3.7)
+
+If you know your target distribution, use `--profile` to filter out inapplicable categories:
+
+```bash
+# RHEL 9 / AlmaLinux 9 / Rocky 9
+sudo python3 linux_security_audit.py --profile rhel9
+
+# Ubuntu 24.04
+sudo python3 linux_security_audit.py --profile ubuntu24
+
+# See all profiles
+sudo python3 linux_security_audit.py --list-profiles
+```
+
+Profiles are SUBTRACTIVE: they exclude inapplicable categories but never add or modify checks.
 
 ## Basic Usage
 
@@ -352,59 +369,59 @@ Compare the before and after results to track progress.
 
 ### Scenario 1: Quick Security Check
 
-**Goal**: Fast overview of security posture  
+**Goal**: Fast overview of security posture
 **Command**:
 ```bash
 sudo python3 linux_security_audit.py -m Core -f Console
 ```
-**Time**: ~30 seconds  
-**Output**: Console display with 153 checks
+**Time**: ~30 seconds
+**Output**: Console display with ~182 checks
 
 ### Scenario 2: Compliance Assessment
 
-**Goal**: Generate report for compliance auditors  
+**Goal**: Generate report for compliance auditors
 **Command**:
 ```bash
 sudo python3 linux_security_audit.py -m CIS,NIST,ISO27001 -o compliance-report.html
 ```
-**Time**: ~2 minutes  
+**Time**: ~2 minutes
 **Output**: HTML report with 500+ compliance checks
 
 ### Scenario 3: Security Baseline
 
-**Goal**: Establish initial security baseline  
+**Goal**: Establish initial security baseline
 **Command**:
 ```bash
 sudo python3 linux_security_audit.py -f JSON -o baseline-$(date +%Y%m%d).json
 ```
-**Time**: ~4 minutes  
+**Time**: ~4 minutes
 **Output**: JSON file with complete audit data for trending
 
 ### Scenario 4: Critical Systems
 
-**Goal**: Focus on critical security controls  
+**Goal**: Focus on critical security controls
 **Command**:
 ```bash
 sudo python3 linux_security_audit.py -m STIG,NSA,CISA
 ```
-**Time**: ~2 minutes  
+**Time**: ~2 minutes
 **Output**: HTML report focused on government and critical infrastructure standards
 
 ### Scenario 5: Scheduled Monitoring
 
-**Goal**: Daily automated security monitoring  
+**Goal**: Daily automated security monitoring
 **Command** (in crontab):
 ```bash
 0 2 * * * /usr/bin/python3 /opt/security-audit/linux_security_audit.py -f JSON -o /var/log/security/audit-$(date +\%Y\%m\%d).json
 ```
-**Time**: Runs daily at 2 AM  
+**Time**: Runs daily at 2 AM
 **Output**: Daily JSON reports for trend analysis
 
 ## Troubleshooting First Run
 
 ### Issue: "Permission denied" errors
 
-**Cause**: Running without sufficient privileges  
+**Cause**: Running without sufficient privileges
 **Solution**: Run with `sudo`:
 ```bash
 sudo python3 linux_security_audit.py
@@ -412,7 +429,7 @@ sudo python3 linux_security_audit.py
 
 ### Issue: "Module not found" errors
 
-**Cause**: Module files not in the same directory as main script  
+**Cause**: Module files not in the same directory as main script
 **Solution**: Ensure all `module_*.py` files are present:
 ```bash
 ls -l module_*.py
@@ -420,12 +437,12 @@ ls -l module_*.py
 
 ### Issue: Report file ownership issues
 
-**Cause**: Running with sudo creates files owned by root  
+**Cause**: Running with sudo creates files owned by root
 **Solution**: Script automatically sets ownership to SUDO_USER when possible
 
 ### Issue: Browser doesn't open HTML report
 
-**Cause**: No graphical environment or browser configured  
+**Cause**: No graphical environment or browser configured
 **Solution**: Manually open the report:
 ```bash
 firefox Security-Audit-Report-*.html
@@ -436,7 +453,7 @@ google-chrome Security-Audit-Report-*.html
 
 ### Issue: "Python 3.7+ required"
 
-**Cause**: System has older Python version  
+**Cause**: System has older Python version
 **Solution**: Upgrade Python or use a newer distribution:
 ```bash
 # Check version
@@ -469,4 +486,4 @@ If you encounter issues:
 sudo python3 linux_security_audit.py
 ```
 
-[← Back to Home](Home) | [Next: Usage Guide →](Usage-Guide)
+[<- Back to Home](Home) | [Next: Usage Guide ->](Usage-Guide)
