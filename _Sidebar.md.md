@@ -1,19 +1,19 @@
 # Linux Security Audit
 
-**Version 2.0** · 8 modules · 1,207 checks
+**Version 3.9** - 16 modules - 2,297 checks
 
 ---
 
-### 🚀 Getting Started
+### Getting Started
 
 * [Home](Home)
 * [Quick Start Guide](Quick-Start-Guide)
 * [Usage Guide](Usage-Guide)
-* [Frequently Asked Questions](Frequently-Asked-Questions-(FAQ))
+* [Frequently Asked Questions](Frequently_Asked_Questions__FAQ_)
 
 ---
 
-### 📚 Reference
+### Reference
 
 * [Module Documentation](Module-Documentation)
 * [Framework Reference](Framework-Reference)
@@ -22,14 +22,14 @@
 
 ---
 
-### 🏗️ Architecture
+### Architecture
 
 * [Architecture and Design](Architecture-and-Design)
 * [Development Guide](Development-Guide)
 
 ---
 
-### 🛠️ Operations
+### Operations
 
 * [Troubleshooting Guide](Troubleshooting-Guide)
 * [Security Policy](Security-Policy)
@@ -37,34 +37,38 @@
 
 ---
 
-### 📦 Release Information
+### Release Information
 
 * [Changelog](Changelog)
 * [License (MIT)](License)
 
 ---
 
-### 🔍 Quick Reference
+### Quick Reference
 
-**Frameworks Covered**
+**Original modules (v2.0 baseline + v3.3 expansion)**
 
-Core · CIS · CISA · ENISA · ISO 27001 · NIST · NSA · STIG
+Core - CIS - CISA - ENISA - ISO 27001 - NIST - NSA - STIG
+
+**New modules (v3.0+ Phase 3)**
+
+ACSC - CMMC - DistBaseline - EDR - GDPR - HIPAA - PCI-DSS - SOC2
 
 **Output Formats**
 
-HTML · JSON · CSV · XML · Console
+HTML - JSON - CSV - XML - Console
 
 **Status Values**
 
-Pass · Fail · Warning · Info · Error
+Pass - Fail - Warning - Info - Error
 
 **Severity Levels**
 
-Critical · High · Medium · Low · Informational
+Critical - High - Medium - Low - Informational
 
 ---
 
-### 🔗 External Links
+### External Links
 
 * [GitHub Repository](https://github.com/Sandler73/Linux-Security-Audit-Project)
 * [Latest Release](https://github.com/Sandler73/Linux-Security-Audit-Project/releases/latest)
