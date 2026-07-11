@@ -4,7 +4,7 @@ This guide provides detailed documentation for all security modules included in 
 
 ## Table of Contents
 
-### Original Core Modules (v2.0 baseline + v3.5 deeper expansion)
+### Security Framework Modules
 
 - [Module Overview](#module-overview)
 - [Core Module](#core-module)
@@ -16,7 +16,7 @@ This guide provides detailed documentation for all security modules included in 
 - [NSA Module](#nsa-module)
 - [STIG Module](#stig-module)
 
-### Phase 3 Expansion Modules (v3.0+)
+### Additional Framework Modules
 
 - [ACSC Module](#acsc-module)
 - [CMMC Module](#cmmc-module)
@@ -35,11 +35,11 @@ This guide provides detailed documentation for all security modules included in 
 
 ## Module Overview
 
-The Linux Security Audit Project (v3.7) includes 16 specialized security modules organized in two groups: 8 original modules (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG) and 8 Phase 3 expansion modules (ACSC, CMMC, DistBaseline, EDR, GDPR, HIPAA, PCI, SOC2). Each focuses on different security frameworks, standards, and compliance requirements.
+The Linux Security Audit Project includes 16 specialized security modules: Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG, ACSC, CMMC, DistBaseline, EDR, GDPR, HIPAA, PCI-DSS, and SOC2. Each focuses on a different security framework, standard, or compliance requirement.
 
 ### Module Comparison Matrix
 
-**Original Core Modules**
+**Security Framework Modules**
 
 | Module | v3.5 Checks | Focus Area | Target Audience |
 |--------|------------:|------------|-----------------|
@@ -52,7 +52,7 @@ The Linux Security Audit Project (v3.7) includes 16 specialized security modules
 | **NSA** | 193 | NSA Guidance + CNSA 2.0 + K8s Hardening + Encrypted DNS + eBPF | Defense, high-security |
 | **STIG** | 210 | DISA STIGs (V-numbers) + SRG-APP-SRC/WEB/DB/CTR/NET | Government, defense, contractors |
 
-**Phase 3 Expansion Modules**
+**Additional Framework Modules**
 
 | Module | v3.5 Checks | Focus Area | Target Audience |
 |--------|------------:|------------|-----------------|
@@ -326,9 +326,9 @@ The Core module provides remediation commands for:
 - Enabling security updates
 - Configuring network parameters
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The Core module v3.3 expansion adds depth across:
+The Core module provides depth across:
 
 - **Per-service systemd hardening**: ProtectSystem, ProtectHome, PrivateTmp,
   NoNewPrivileges, RestrictRealtime, MemoryDenyWriteExecute, RestrictSUIDSGID,
@@ -348,7 +348,6 @@ The Core module v3.3 expansion adds depth across:
   hardening (userns-remap, no-new-privileges, icc=false, live-restore)
 - **Time security**: chrony NTS-authenticated time synchronization
 - **Advanced filesystem**: btrfs/zfs detection, /tmp on tmpfs (RAM-backed)
-
 
 ## CIS Module
 
@@ -600,9 +599,9 @@ CIS Benchmarks define two compliance profiles:
 
 This module implements checks from both levels, allowing organizations to assess against their target compliance level.
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The CIS module v3.3 expansion adds depth across:
+The CIS module provides depth across:
 
 - **CIS 5.2.13-5.2.22 advanced SSH**: Ciphers, MACs, KexAlgorithms,
   HostKeyAlgorithms, LoginGraceTime, MaxAuthTries, MaxStartups, MaxSessions,
@@ -621,11 +620,9 @@ The CIS module v3.3 expansion adds depth across:
   udf, squashfs disabled
 - **CIS 1.10**: system-wide crypto policy
 
+### Additional Coverage
 
-### v3.5 Expansion Additions
-
-The CIS v3.5 expansion adds Controls 16-18 + IG3 + Benchmark depth (+17
-checks, 252 -> 269 total):
+The CIS module additionally covers Controls 16-18 + IG3 + Benchmark depth:
 
 - **Control 16 Application Software Security**: hardening templates, SAST,
   vetted modules
@@ -747,7 +744,7 @@ Implements Cybersecurity and Infrastructure Security Agency (CISA) guidance for 
 - Ensure MFA is enabled for privileged accounts
 - Verify sudo/wheel group restrictions
 - Check secure configuration standards applied
-- Ensure comprehensive logging enabled
+- Ensure logging enabled
 - Verify backup procedures are functional
 - Check backup encryption and offsite storage
 ```
@@ -813,9 +810,9 @@ sudo python3 linux_security_audit.py -m CISA -o cisa-compliance-$(date +%Y%m%d).
 - Defense Industrial Base (DIB) contractors
 - Organizations requiring federal compliance
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The CISA module v3.3 expansion adds depth across:
+The CISA module provides depth across:
 
 - **CPG v1.0.1 Account Security (2.A-2.H)**: default passwords, password
   strength, unique credentials, account lifecycle, privileged separation,
@@ -835,6 +832,20 @@ The CISA module v3.3 expansion adds depth across:
 - **Secure by Design**: memory-safe languages (Rust/Go), default-secure
   configs, hardening principles (ASLR + NX)
 
+### Additional Coverage
+
+The CISA module additionally covers Secure by Design + KEV + ZTMM + Stop
+Ransomware:
+
+- **CISA Secure by Design (SbD)**: 3 principles (customer outcomes,
+  transparency, organizational structure)
+- **CISA KEV** (Known Exploited Vulnerabilities): auto-patch, scanning
+- **CISA ZTMM Pillars 1-5 + Cross-Cutting**: identity (MFA), devices
+  (FIM), networks (segmentation), apps/workloads (containers+MAC),
+  data (LUKS), visibility/automation
+- **CISA Stop Ransomware**: 3-2-1 backup foundation, containment,
+  anti-malware/EDR
+- **CISA Shields Up**: logging, backup automation
 
 ## ENISA Module
 
@@ -932,7 +943,7 @@ Implements European Union Agency for Cybersecurity (ENISA) guidelines and recomm
 ```
 
 #### 6. Logging, Monitoring & Incident Response
-- Comprehensive logging
+- Logging
 - Security monitoring
 - SIEM integration
 - Incident detection
@@ -940,7 +951,7 @@ Implements European Union Agency for Cybersecurity (ENISA) guidelines and recomm
 
 **Example Checks**:
 ```
-- Ensure comprehensive logging enabled
+- Ensure logging enabled
 - Verify log retention meets requirements
 - Check security monitoring active
 - Ensure incident response plan exists
@@ -1041,9 +1052,9 @@ sudo python3 linux_security_audit.py -m ENISA -o enisa-gdpr-$(date +%Y%m%d).html
 - Companies subject to GDPR
 - European critical infrastructure operators
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The ENISA module v3.3 expansion (122 checks runtime-confirmed) adds:
+The ENISA module covers:
 
 - **NIS2 Directive Article 21.2** - all 10 cybersecurity risk-management
   measures (a-j): risk analysis, incident handling, business continuity,
@@ -1058,31 +1069,18 @@ The ENISA module v3.3 expansion (122 checks runtime-confirmed) adds:
 - **EU Cybersecurity Act Article 51** - certification baseline: Basic,
   Substantial, High assurance levels
 
+### Additional Coverage
 
-### v3.5 Expansion Additions
+The ENISA module additionally covers NIS2 + CRA + DORA + Cloud:
 
-The HIPAA v3.5 expansion adds depth across the Security Rule technical
-safeguards and breach notification readiness (+25 runtime-confirmed
-checks, 89 -> 114 total):
-
-- **164.312(a)(2)(i) Unique user identification** (3 sub-controls):
-  generic account detection, UID uniqueness, UID_MIN >= 1000
-- **164.312(a)(2)(iii) Automatic logoff** (3 sub-controls): shell TMOUT,
-  SSH ClientAlive, desktop screen lock
-- **164.312(a)(2)(iv) Encryption** (4 sub-controls): FIPS 140-3, crypto
-  policies, CA bundle freshness, SSH host key types
-- **164.312(b) Audit controls** (4 sub-controls): per-user audit, log
-  access tracking, immutable ruleset, journald discipline
-- **164.312(c)(2) Integrity authentication** (3 sub-controls): FIM
-  databases, package verification, kernel-level integrity (dm-verity, IMA)
-- **164.312(d) Authentication depth** (3 sub-controls): MFA enforcement,
-  pubkey-only SSH, account lockout
-- **164.312(e) Transmission security** (3 sub-controls): IPsec/WireGuard,
-  nginx TLS, Apache TLS
-- **164.402-410 Breach notification readiness** (4 sub-controls): audit
-  retention capacity, email alerting, user identification, time sync
-- **164.308(a)(1) Risk analysis** (2 sub-controls): vulnerability
-  scanners, activity review tooling
+- **NIS2 Article 21** (sub-controls): risk analysis, incident handling,
+  business continuity, supply chain, vuln handling, cyber hygiene,
+  cryptography, HR security, MFA
+- **EU Cyber Resilience Act Annex I** (sub-controls): cybersecurity
+  baseline, no known vulns, security by default, access protection, data
+  integrity, limited processing, minimal attack surface, secure defaults
+- **DORA** (sub-controls): Art 7 ICT risk mgmt, Art 17 incident reporting
+- **Cloud Security** (1 sub-control): multi-layer cloud security posture
 
 ## ISO27001 Module
 
@@ -1318,9 +1316,9 @@ sudo python3 linux_security_audit.py -m ISO27001 -o iso27001-compliance-$(date +
 - Enterprise security programs
 - Financial services, healthcare, and regulated industries
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The ISO27001 module v3.3 expansion adds depth across:
+The ISO27001 module provides depth across:
 
 - **ISO 27001:2022 Annex A.8.27-A.8.34**: secure system architecture,
   secure coding (SAST tooling), security testing in dev/acceptance,
@@ -1337,11 +1335,10 @@ The ISO27001 module v3.3 expansion adds depth across:
   (privacy by design and default), 7.5 (pseudonymization libraries), 8.4
   (erasure capability)
 
+### Additional Coverage
 
-### v3.5 Expansion Additions
-
-The ISO27001 v3.5 expansion adds depth across ISO/IEC 27001:2022 Annex A
-controls including new 2022 controls (+15 checks, 134 -> 149 total):
+The ISO27001 module additionally covers depth across ISO/IEC 27001:2022 Annex A
+controls including new 2022 controls:
 
 - **Organizational** (A.5): A.5.7 threat intelligence, A.5.23 cloud
   services, A.5.30 ICT readiness for business continuity
@@ -1628,9 +1625,9 @@ sudo python3 linux_security_audit.py -m NIST -o nist-csf-$(date +%Y%m%d).html
 - FedRAMP compliance requirements
 - General enterprise security programs
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The NIST module v3.3 expansion adds depth across:
+The NIST module provides depth across:
 
 - **NIST SP 800-207 Zero Trust Architecture (ZTA)** - all 7 tenets: resource
   enumeration, encrypted communication (TLS 1.2+ with SECLEVEL),
@@ -1652,16 +1649,15 @@ The NIST module v3.3 expansion adds depth across:
   (firewall ingress/egress), 3.14.7 (auditd unauthorized-use detection)
 - **NIST AU extended**: AU-3(1) audit rules with arch context, AU-7 audit
   reduction tools, AU-9(2) remote audit storage, AU-12 audit record
-  comprehensive coverage
+  coverage
 - **NIST CM extended**: CM-2(2) CM automation (Ansible/Puppet/Salt/Chef),
   CM-5 access restrictions for change (sudoers perms), CM-7(2) execution
   prevention (allowlisting/MAC)
 
+### Additional Coverage
 
-### v3.5 Expansion Additions
-
-The NIST v3.5 expansion adds depth across underrepresented control
-families (+31 runtime-confirmed checks, 204 -> 235 total):
+The NIST module additionally covers depth across underrepresented control
+families:
 
 - **CA** Assessment, Authorization, Continuous Monitoring (4 sub-controls):
   CA-7 monitoring tools, CA-2 assessment tools, CA-5 POA&M, CA-9 internal
@@ -1842,9 +1838,9 @@ sudo python3 linux_security_audit.py -m NSA -o nsa-hardening-$(date +%Y%m%d).htm
 - Critical infrastructure (defense sector)
 - Defense contractors requiring NSA compliance
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The NSA module v3.3 expansion adds depth across:
+The NSA module provides depth across:
 
 - **SELinux boolean enforcement (~20 booleans)**: should-be-off booleans
   (allow_execheap, allow_execmem, allow_execmod, allow_execstack, ftpd_*,
@@ -1867,18 +1863,22 @@ The NSA module v3.3 expansion adds depth across:
 - **Commercial Solutions for Classified (CSfC)**: defense-in-depth (MAC +
   FIPS layers), audit requirements
 
+### Additional Coverage
 
-### v3.5 Expansion Additions
+The NSA module additionally covers modern NSA guidance areas:
 
-The SOC 2 v3.5 expansion adds Trust Service Criteria depth (+22 checks,
-76 -> 98 total):
-
-- **Common Criteria (CC1-CC9)**: documentation, communication, risk
-  identification + change assessment, logical access + MFA + lockout +
-  MAC + FIM, anomaly detection + monitoring + SIEM + IR + recovery,
-  change management, risk mitigation
-- **Additional Criteria**: A1.2/A1.3 availability, C1.1/C1.2 confidentiality,
-  PI1.1 processing integrity, P3.1/P5.1 privacy
+- **CNSA 2.0 Quantum-Resistant Cryptography Readiness** (sub-controls):
+  OpenSSL 3.x, SSH AES-256, SSH SHA-384/512 MACs, asymmetric host key
+  strength
+- **NSA Kubernetes Hardening Guide V1.2** (conditional): anonymous-auth
+  disabled, readOnlyPort disabled, audit rules
+- **NSA Encrypted DNS Implementation**: DoT/DNSSEC posture, resolv.conf
+- **NSA VPN Configuration Guidance** (1-2): VPN tooling, IKEv2 IPsec
+- **NSA Memory Safety**: ASLR full, KASLR, glibc hardening, sanitizers
+- **NSA eBPF Security**: unprivileged BPF, JIT hardening, eBPF LSM
+- **NSA Software Supply Chain**: SBOM, signing, package verification
+- **NSA Secure/Measured Boot**: UEFI Secure Boot, TPM 2.0
+- **NSA Active Monitoring**: SIEM forwarders, continuous monitoring
 
 ## STIG Module
 
@@ -2074,9 +2074,9 @@ sudo python3 linux_security_audit.py -m STIG -o stig-compliance-$(date +%Y%m%d).
 - National security systems
 - Defense Industrial Base (DIB)
 
-### v3.3 Expansion Additions
+### Extended Coverage
 
-The STIG module v3.3 expansion adds depth across:
+The STIG module provides depth across:
 
 - **RHEL 9 STIG additional V-numbers**: V-258003 (PrintLastLog), V-258006
   (GSSAPIAuthentication), V-258007 (KerberosAuthentication), V-258028/9
@@ -2097,6 +2097,22 @@ The STIG module v3.3 expansion adds depth across:
   V-230376 (no empty passwords), V-230380 (LUKS disk encryption), V-230388
   (UID 0 uniqueness)
 
+### Additional Coverage
+
+The STIG module additionally covers DISA SRG coverage areas including:
+
+- **SRG-APP-SRC Application Security**: SAST tools, cryptographic key
+  management, application directory audit
+- **SRG-APP-WEB Web Server** (conditional on nginx/Apache): server token
+  hiding, TLS strict, HSTS header
+- **SRG-APP-DB Database** (conditional on PostgreSQL/MySQL): pg_hba.conf
+  trust auth absent, MySQL bind-address restrictive, MySQL TLS
+- **SRG-APP-CTR Container** (conditional on docker/podman): Docker audit
+  rules, rootless capability, image scanning
+- **SRG-NET Network Device**: default-deny, anti-spoofing (rp_filter),
+  source-route blocking
+- **Additional V-numbers**: V-258134 SSH KexAlgorithms, V-258153 audit.log
+  mode, V-258109 banners, V-260567 (Ubuntu) apt HTTPS
 
 ## ACSC Module
 
@@ -2172,60 +2188,29 @@ sudo python3 linux_security_audit.py --modules acsc
 - Defense contractors operating in Australia
 - E8 Maturity Level 1-3 environments
 
----
+### Additional Coverage
 
-### v3.5 Expansion Additions
+The ACSC module additionally covers Essential Eight ML3 maturity depth and ISM
+advanced topics:
 
-The ACSC v3.5 expansion adds Essential Eight ML3 maturity depth and ISM
-advanced topics (+23 runtime-confirmed checks, 46 -> 69 total):
-
-- **Essential Eight ML3** (5 sub-controls): cryptographic application
+- **Essential Eight ML3** (sub-controls): cryptographic application
   verification (signature + fapolicyd/AppArmor), admin restriction
   (NOPASSWD audit, timestamp_timeout), phishing-resistant MFA
   (FIDO/U2F/FIDO2 detection), automated patching, browser policies
-- **ISM cryptographic algorithm conformance (AACA)** (4 sub-controls):
+- **ISM cryptographic algorithm conformance (AACA)** (sub-controls):
   SSH KexAlgorithms, Ciphers, MACs strict allowlist; FIPS 140-3 mode
-- **ISM network segmentation** (4 sub-controls): interface inventory,
+- **ISM network segmentation** (sub-controls): interface inventory,
   reverse-path filtering, ICMP redirect rejection, IPv6 audit
-- **ISM logging centralization** (3 sub-controls): rsyslog/syslog-ng/
+- **ISM logging centralization** (sub-controls): rsyslog/syslog-ng/
   journal-upload remote forwarding, audit retention capacity, fail-safe
   actions
-- **ISM account separation** (3 sub-controls): UID 0 uniqueness, admin
+- **ISM account separation** (sub-controls): UID 0 uniqueness, admin
   group membership audit, SUID/SGID inventory
-- **ISM email hardening** (2 sub-controls): Postfix outbound + inbound TLS
-- **ISM incident response readiness** (3 sub-controls): forensic tool
+- **ISM email hardening** (sub-controls): Postfix outbound + inbound TLS
+- **ISM incident response readiness** (sub-controls): forensic tool
   availability, journald persistent forensic readiness, packet capture
 
-### v3.5 Expansion Additions
-
-The EDR v3.5 expansion adds detection-as-code, forensics tooling, and
-modern EDR coverage (+11-25 checks conditional, 76 -> 87+ total):
-
-- **Detection-as-code** (3): YARA, Sigma, detection engines active
-- **Cloud-native EDR** (conditional): AWS Inspector/SSM, Azure Monitor,
-  GCP Ops, Datadog, Wiz
-- **Container runtime EDR** (conditional): Falco rules, Tetragon, Tracee
-- **Endpoint forensics**: Velociraptor, GRR, plaso, Volatility, AVML, LiME
-- **Network traffic analysis**: Zeek, Arkime, Suricata, Snort, ntopng
-- **Honeypots/decoys**: Cowrie, OpenCanary, Honeyd, T-Pot, canary tokens
-- **EDR anti-tamper** (1-2): services enabled, config audit
-- **MITRE ATT&CK coverage**: T1003, T1059, T1098, T1543, T1547, T1562, T1070
-- **Live response** (2): triage tooling, memory acquisition
-
-### v3.5 Expansion Additions
-
-The CISA v3.5 expansion adds Secure by Design + KEV + ZTMM + Stop
-Ransomware (+16 checks, 182 -> 198 total):
-
-- **CISA Secure by Design (SbD)**: 3 principles (customer outcomes,
-  transparency, organizational structure)
-- **CISA KEV** (Known Exploited Vulnerabilities): auto-patch, scanning
-- **CISA ZTMM Pillars 1-5 + Cross-Cutting**: identity (MFA), devices
-  (FIM), networks (segmentation), apps/workloads (containers+MAC),
-  data (LUKS), visibility/automation
-- **CISA Stop Ransomware**: 3-2-1 backup foundation, containment,
-  anti-malware/EDR
-- **CISA Shields Up**: comprehensive logging, backup automation
+---
 
 ## CMMC Module
 
@@ -2297,36 +2282,23 @@ sudo python3 linux_security_audit.py --modules cmmc,nist,stig
 - Federal Acquisition Regulation (FAR) compliance scope
 - Organizations preparing for CMMC certification (L1, L2, L3)
 
----
+### Additional Coverage
 
-### v3.5 Expansion Additions
+The CMMC module additionally covers NIST SP 800-171 Rev 3 and Level 3
+(NIST SP 800-172) depth:
 
-The CMMC v3.5 expansion adds NIST SP 800-171 Rev 3 + L3 800-172 depth
-(+17 runtime-confirmed checks, 77 -> 94 total):
-
-- **NIST SP 800-171 Rev 3 (May 2024) updates** (4): 03.05.07 password
+- **NIST SP 800-171 Rev 3 (May 2024) updates**: 03.05.07 password
   length, 03.13.11 FIPS 140-3 keys, 03.14.01 flaw remediation, 03.13.08
   transit crypto
-- **Level 3 (NIST SP 800-172) enhancements** (5): 3.1.3e concurrent
-  sessions, 3.4.1e arch diversity, 3.13.4e DLP, 3.14.6e SIEM, 3.6.1e SOC
-- **CUI handling** (3): 03.13.16 cryptographic at rest, 03.08.03 media
+- **Level 3 (NIST SP 800-172) enhancements**: 3.1.3e concurrent
+  sessions, 3.4.1e architecture diversity, 3.13.4e DLP, 3.14.6e SIEM, 3.6.1e SOC
+- **CUI handling**: 03.13.16 cryptographic protection at rest, 03.08.03 media
   sanitization, 03.08.04 marking capability (MAC)
-- **Assessment readiness** (2): evidence tooling, SPRS scoring evidence
-- **DFARS additional** (2): 252.204-7012 ICTRS, 252.204-7020 continuous
-- **ESP/CSP readiness** (1): FedRAMP Moderate crypto baseline
+- **Assessment readiness**: evidence tooling, SPRS scoring evidence
+- **DFARS additional**: 252.204-7012 ICTRS, 252.204-7020 continuous assessment
+- **ESP/CSP readiness**: FedRAMP Moderate crypto baseline
 
-### v3.5 Expansion Additions
-
-The Core v3.5 expansion adds baseline hygiene depth (+16 checks, 175 -> 191
-total):
-
-- **Sudo**: use_pty, logfile, NOPASSWD minimal
-- **User/group**: system account shells, empty passwords, UMASK
-- **Mount**: /tmp restrictive, /dev/shm restrictive
-- **Cron**: file permissions, allowlist
-- **GRUB**: grub.cfg mode, superuser password
-- **Service inventory**: listening sockets, legacy services
-- **PAM**: faillock deny<=5, pwquality minlen>=14
+---
 
 ## DistBaseline Module
 
@@ -2417,13 +2389,11 @@ sudo python3 linux_security_audit.py --modules distbaseline,core,cis
 - Configuration management baseline development
 - Distribution-specific compliance verification
 
----
+### Additional Coverage
 
-### v3.5 Expansion Additions
-
-The DistBaseline v3.5 expansion adds advanced distribution-specific and
-cross-distribution coverage (~16-30 runtime checks depending on distribution
-and installed features):
+The DistBaseline module additionally covers advanced distribution-specific and
+cross-distribution coverage (firing conditionally by distribution and installed
+features):
 
 - **Ubuntu Pro features** (Ubuntu only): pro/ua client, subscription
   attachment, Livepatch (kernel hot-patching), ESM Infra/Apps (10-year
@@ -2449,23 +2419,7 @@ and installed features):
   IMA appraisal mode (ima_appraise= cmdline), file capabilities audit
   (setcap binaries inventory)
 
-### v3.5 Expansion Additions
-
-The NSA v3.5 expansion adds modern NSA guidance areas (+21 runtime-confirmed
-checks, 172 -> 193 total):
-
-- **CNSA 2.0 Quantum-Resistant Cryptography Readiness** (4 sub-controls):
-  OpenSSL 3.x, SSH AES-256, SSH SHA-384/512 MACs, asymmetric host key
-  strength
-- **NSA Kubernetes Hardening Guide V1.2** (conditional): anonymous-auth
-  disabled, readOnlyPort disabled, audit rules
-- **NSA Encrypted DNS Implementation** (2): DoT/DNSSEC posture, resolv.conf
-- **NSA VPN Configuration Guidance** (1-2): VPN tooling, IKEv2 IPsec
-- **NSA Memory Safety** (4): ASLR full, KASLR, glibc hardening, sanitizers
-- **NSA eBPF Security** (3): unprivileged BPF, JIT hardening, eBPF LSM
-- **NSA Software Supply Chain** (3): SBOM, signing, package verification
-- **NSA Secure/Measured Boot** (2): UEFI Secure Boot, TPM 2.0
-- **NSA Active Monitoring** (2): SIEM forwarders, continuous monitoring
+---
 
 ## EDR Module
 
@@ -2553,21 +2507,23 @@ sudo python3 linux_security_audit.py --modules edr,nist,nsa
 - Organizations evaluating detection coverage gaps
 - Defenders measuring ATT&CK technique coverage
 
+### Additional Coverage
+
+The EDR module additionally covers detection-as-code, forensics tooling, and
+modern EDR coverage:
+
+- **Detection-as-code**: YARA, Sigma, detection engines active
+- **Cloud-native EDR** (conditional): AWS Inspector/SSM, Azure Monitor,
+  GCP Ops, Datadog, Wiz
+- **Container runtime EDR** (conditional): Falco rules, Tetragon, Tracee
+- **Endpoint forensics**: Velociraptor, GRR, plaso, Volatility, AVML, LiME
+- **Network traffic analysis**: Zeek, Arkime, Suricata, Snort, ntopng
+- **Honeypots/decoys**: Cowrie, OpenCanary, Honeyd, T-Pot, canary tokens
+- **EDR anti-tamper** (1-2): services enabled, config audit
+- **MITRE ATT&CK coverage**: T1003, T1059, T1098, T1543, T1547, T1562, T1070
+- **Live response**: triage tooling, memory acquisition
+
 ---
-
-### v3.5 Expansion Additions
-
-The ENISA v3.5 expansion adds NIS2 + CRA + DORA + Cloud (+20 checks,
-122 -> 142 total):
-
-- **NIS2 Article 21** (9 sub-controls): risk analysis, incident handling,
-  business continuity, supply chain, vuln handling, cyber hygiene,
-  cryptography, HR security, MFA
-- **EU Cyber Resilience Act Annex I** (8 sub-controls): cybersecurity
-  baseline, no known vulns, security by default, access protection, data
-  integrity, limited processing, minimal attack surface, secure defaults
-- **DORA** (2 sub-controls): Art 7 ICT risk mgmt, Art 17 incident reporting
-- **Cloud Security** (1 sub-control): multi-layer cloud security posture
 
 ## GDPR Module
 
@@ -2651,31 +2607,30 @@ sudo python3 linux_security_audit.py --modules gdpr,iso27001,enisa
 - Privacy officers and Data Protection Officers (DPOs)
 - Cloud providers serving EU customers
 
----
+### Additional Coverage
 
-### v3.5 Expansion Additions
+The GDPR module additionally covers article technical depth:
 
-The GDPR v3.5 expansion adds article technical depth (+21 runtime-confirmed
-checks, 54 -> 75 total):
-
-- **Article 5(1)(e) Storage limitation** (3 sub-controls): logrotate,
+- **Article 5(1)(e) Storage limitation** (sub-controls): logrotate,
   systemd-tmpfiles-clean.timer, auditd retention configuration
-- **Article 17 Right to erasure** (3 sub-controls): secure-delete tooling
+- **Article 17 Right to erasure** (sub-controls): secure-delete tooling
   (shred, srm, scrub), swap encryption, fstrim.timer for SSD trim
-- **Article 20 Portability** (2 sub-controls): export tooling (jq, csvkit,
+- **Article 20 Portability** (sub-controls): export tooling (jq, csvkit,
   xmlstarlet, pandoc), DB clients
-- **Article 25(2) Privacy by default** (3 sub-controls): network default-
+- **Article 25(2) Privacy by default** (sub-controls): network default-
   deny, minimal external services, default UMASK 027/077
-- **Article 32 Crypto depth** (3 sub-controls): CSPRNG (urandom +
+- **Article 32 Crypto depth** (sub-controls): CSPRNG (urandom +
   poolsize + rngd/haveged), password hash strength, pseudonymization
   tooling (openssl, gpg, age, minisign)
-- **Article 33 Breach detection** (4 sub-controls): SIEM forwarding for
+- **Article 33 Breach detection** (sub-controls): SIEM forwarding for
   72-hour notification, real-time alerting, time accuracy, evidence
   preservation
-- **Articles 15-22 Data subject rights** (2 sub-controls): subject
+- **Articles 15-22 Data subject rights** (sub-controls): subject
   communication capability, activity-log query tools (Art 15 requests)
 - **Article 35 DPIA indicators** (1 sub-control): high-risk processing
   markers (public web/DB, video, geolocation, orchestration)
+
+---
 
 ## HIPAA Module
 
@@ -2761,6 +2716,30 @@ sudo python3 linux_security_audit.py --modules hipaa,nist,iso27001,cis
 - Business Associates handling Protected Health Information (PHI)
 - Healthcare IT and security teams
 - Health-tech companies subject to HIPAA
+
+### Additional Coverage
+
+The HIPAA module additionally covers depth across the Security Rule technical
+safeguards and breach notification readiness:
+
+- **164.312(a)(2)(i) Unique user identification** (sub-controls):
+  generic account detection, UID uniqueness, UID_MIN >= 1000
+- **164.312(a)(2)(iii) Automatic logoff** (sub-controls): shell TMOUT,
+  SSH ClientAlive, desktop screen lock
+- **164.312(a)(2)(iv) Encryption** (sub-controls): FIPS 140-3, crypto
+  policies, CA bundle freshness, SSH host key types
+- **164.312(b) Audit controls** (sub-controls): per-user audit, log
+  access tracking, immutable ruleset, journald discipline
+- **164.312(c)(2) Integrity authentication** (sub-controls): FIM
+  databases, package verification, kernel-level integrity (dm-verity, IMA)
+- **164.312(d) Authentication depth** (sub-controls): MFA enforcement,
+  pubkey-only SSH, account lockout
+- **164.312(e) Transmission security** (sub-controls): IPsec/WireGuard,
+  nginx TLS, Apache TLS
+- **164.402-410 Breach notification readiness** (sub-controls): audit
+  retention capacity, email alerting, user identification, time sync
+- **164.308(a)(1) Risk analysis** (sub-controls): vulnerability
+  scanners, activity review tooling
 
 ---
 
@@ -2875,12 +2854,10 @@ sudo python3 linux_security_audit.py --modules pci,cis,nist,stig
 - POS system operators
 - Organizations preparing for PCI DSS assessment (SAQ or QSA)
 
----
+### Additional Coverage
 
-### v3.5 Expansion Additions
-
-The PCI module v3.5 expansion adds depth across PCI DSS v4.0.1
-sub-requirements (+47 runtime-confirmed checks; 63 -> 110 total):
+The PCI-DSS module additionally covers depth across PCI DSS v4.0.1
+sub-requirements:
 
 - **Req 2.2** System component configuration standards (7 sub-controls):
   CM tooling indicator, vendor default account lockdown, primary function
@@ -2911,23 +2888,7 @@ sub-requirements (+47 runtime-confirmed checks; 63 -> 110 total):
   products), egress monitoring, FIM scheduled execution, WAF/web tier
   tamper detection
 
-### v3.5 Expansion Additions
-
-The STIG v3.5 expansion adds DISA SRG coverage areas underrepresented in
-v3.4 (+12-25 runtime checks depending on services running):
-
-- **SRG-APP-SRC Application Security**: SAST tools, cryptographic key
-  management, application directory audit
-- **SRG-APP-WEB Web Server** (conditional on nginx/Apache): server token
-  hiding, TLS strict, HSTS header
-- **SRG-APP-DB Database** (conditional on PostgreSQL/MySQL): pg_hba.conf
-  trust auth absent, MySQL bind-address restrictive, MySQL TLS
-- **SRG-APP-CTR Container** (conditional on docker/podman): Docker audit
-  rules, rootless capability, image scanning
-- **SRG-NET Network Device**: default-deny, anti-spoofing (rp_filter),
-  source-route blocking
-- **Additional V-numbers**: V-258134 SSH KexAlgorithms, V-258153 audit.log
-  mode, V-258109 banners, V-260567 (Ubuntu) apt HTTPS
+---
 
 ## SOC2 Module
 
@@ -3379,3 +3340,14 @@ sudo python3 linux_security_audit.py --modules All
 ---
 
 [<- Back to Output Reference](Output-Reference) | [Home](Home) | [Next: Framework Reference ->](Framework-Reference)
+
+### Additional Coverage
+
+The SOC 2 module additionally covers Trust Service Criteria depth:
+
+- **Common Criteria (CC1-CC9)**: documentation, communication, risk
+  identification + change assessment, logical access + MFA + lockout +
+  MAC + FIM, anomaly detection + monitoring + SIEM + IR + recovery,
+  change management, risk mitigation
+- **Additional Criteria**: A1.2/A1.3 availability, C1.1/C1.2 confidentiality,
+  PI1.1 processing integrity, P3.1/P5.1 privacy
