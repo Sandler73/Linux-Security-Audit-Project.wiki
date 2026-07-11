@@ -33,7 +33,7 @@ Project total: 2,297 checks across 16 modules; all modules run end-to-end with
 
 ---
 
-## Earlier: Version 3.5 (Honest Closure of v3.4 Gaps)
+## Earlier: Version 3.5 (Closure of v3.4 Gaps)
 
 **Release Date**: April 26, 2026
 
@@ -74,7 +74,7 @@ Library rebuilt with **49 tools** (up from 30):
 
 Plus universal invariants: pretty_name always populated; family never Unknown.
 
-### Module expansion - honest gap acknowledgment
+### Module expansion - gap closure
 
 `tasks/todo.md` documents the ~1,286-check gap to internal targets across
 all 16 modules. v3.5 does NOT close this gap; it explicitly defers to
