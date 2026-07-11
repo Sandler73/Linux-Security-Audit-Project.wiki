@@ -8,9 +8,9 @@ This page summarizes the project's security policy. For the full policy, see [SE
 
 | Version | Supported | Notes |
 |---------|-----------|-------|
-| 2.0.x | ✅ Yes | Current stable release |
-| 1.1.x | ⚠️ Limited | Security fixes only until 2026-09-30 |
-| 1.0.x | ❌ No | End of life |
+| 3.9.x | Yes | Current stable release |
+| 3.6.x - 3.8.x | Limited | Security fixes only until 2026-12-31 |
+| 3.5.x and earlier | No | End of life |
 
 ## Reporting Vulnerabilities
 
@@ -26,19 +26,19 @@ Instead, please report security vulnerabilities through **GitHub Security Adviso
 ## Security Considerations
 
 ### What the Tool Does
-- ✅ Reads system configuration files and /proc filesystem
-- ✅ Executes read-only system commands with intelligent caching
-- ✅ Generates local report files in `reports/` directory
-- ✅ Writes structured logs to `logs/` directory
-- ✅ Computes compliance scores against configurable thresholds
+- Reads system configuration files and /proc filesystem
+- Executes read-only system commands with intelligent caching
+- Generates local report files in `reports/` directory
+- Writes structured logs to `logs/` directory
+- Computes compliance scores against configurable thresholds
 
 ### What the Tool Does NOT Do
-- ❌ Transmit data externally (fully offline)
-- ❌ Install software or external packages
-- ❌ Create network connections
-- ❌ Modify system configuration (unless remediation flags are explicitly used)
-- ❌ Access user personal data or files
-- ❌ Store credentials or sensitive authentication data
+- Transmit data externally (fully offline)
+- Install software or external packages
+- Create network connections
+- Modify system configuration (unless remediation flags are explicitly used)
+- Access user personal data or files
+- Store credentials or sensitive authentication data
 
 ### Report Security
 - Reports contain sensitive system configuration information
