@@ -4,6 +4,8 @@ This guide provides comprehensive documentation of the security frameworks, stan
 
 ## Table of Contents
 
+### Original Core Frameworks
+
 - [Framework Overview](#framework-overview)
 - [Core Security Best Practices](#core-security-best-practices)
 - [CIS Benchmarks](#cis-benchmarks)
@@ -13,37 +15,64 @@ This guide provides comprehensive documentation of the security frameworks, stan
 - [NIST Frameworks](#nist-frameworks)
 - [NSA Cybersecurity Guidance](#nsa-cybersecurity-guidance)
 - [DISA STIGs](#disa-stigs)
+
+### Phase 3 Expansion Frameworks (v3.0+)
+
+- [ACSC Essential 8](#acsc-essential-8)
+- [CMMC](#cmmc)
+- [Distribution-Specific Baselines](#distribution-specific-baselines)
+- [EDR (MITRE ATT&CK)](#edr-mitre-attck)
+- [GDPR](#gdpr)
+- [HIPAA](#hipaa)
+- [PCI DSS](#pci-dss)
+- [SOC 2](#soc-2)
+
+### Reference
+
 - [Framework Comparison](#framework-comparison)
 - [Compliance Mapping](#compliance-mapping)
+- [Additional Resources](#additional-resources)
 
 ## Framework Overview
 
-The Linux Security Audit Project implements eight distinct security frameworks, each with specific focus areas, compliance requirements, and target audiences.
+The Linux Security Audit Project (v3.9) implements 16 distinct security frameworks split into 8 original core frameworks (Core, CIS, CISA, ENISA, ISO27001, NIST, NSA, STIG) and 8 Phase 3 expansion frameworks (ACSC, CMMC, DistBaseline, EDR, GDPR, HIPAA, PCI-DSS, SOC2). Each framework has specific focus areas, compliance requirements, and target audiences.
 
 ### Framework Categories
 
 **Industry Standards**:
 - CIS Benchmarks: Consensus-based security configurations
-- ISO/IEC 27001: International information security management standard
+- ISO/IEC 27001/27017/27018/27701: International infosec, cloud, PII, privacy
 
-**Government Frameworks**:
-- NIST: Federal government and contractor requirements
+**US Government Frameworks**:
+- NIST 800-53 R5, CSF 2.0, 800-171, 800-207, 800-161
 - DISA STIGs: Department of Defense security standards
-- NSA: Advanced security hardening and classified systems
-- CISA: Critical infrastructure protection
+- NSA: Advanced security hardening and classified systems (CSfC)
+- CISA: Critical infrastructure protection (CPG, ZTMM, BOD)
+- CMMC: Defense Industrial Base certification
 
-**Regional Standards**:
-- ENISA: European Union cybersecurity guidelines
+**Regional / National Standards**:
+- ENISA: EU cybersecurity guidelines (NIS2, DORA, EU-CSA)
+- ACSC: Australian Cyber Security Centre Essential 8 / ISM
+
+**Privacy & Sectoral Regulations**:
+- GDPR: EU General Data Protection Regulation
+- HIPAA: US healthcare data privacy/security
+- PCI DSS: Payment card industry standard
+- SOC 2: Service organization Trust Service Criteria
+
+**Detection & Response**:
+- EDR / MITRE ATT&CK: Endpoint detection capability indicators
 
 **Baseline**:
 - Core: Industry best practices and vendor-specific guidance
+- DistBaseline: Distribution-specific hardening (Debian, RHEL, SUSE, Arch)
 
 ## Core Security Best Practices
 
 ### Overview
 
-**Focus**: Fundamental security baseline for all Linux systems  
-**Authority**: Industry consensus, vendor security guides  
+**Focus**: Fundamental security baseline for all Linux systems
+**Authority**: Industry consensus, vendor security guides
 **Applicability**: Universal - all Linux environments
 
 ### Standards Sources
@@ -136,9 +165,9 @@ The Core module checks are derived from:
 
 ### Overview
 
-**Full Name**: Center for Internet Security Benchmarks  
-**Authority**: Center for Internet Security (CIS)  
-**Version**: CIS Benchmarks for Linux (Distribution-specific)  
+**Full Name**: Center for Internet Security Benchmarks
+**Authority**: Center for Internet Security (CIS)
+**Version**: CIS Benchmarks for Linux (Distribution-specific)
 **Applicability**: All organizations seeking security baselines
 
 ### About CIS
@@ -152,35 +181,35 @@ The Center for Internet Security is a nonprofit organization that develops conse
 #### Benchmark Organization
 ```
 CIS Benchmark
-├── Section 1: Initial Setup
-│   ├── 1.1 Filesystem Configuration
-│   ├── 1.2 Software Updates
-│   ├── 1.3 Filesystem Integrity
-│   ├── 1.4 Secure Boot
-│   ├── 1.5 Process Hardening
-│   └── 1.6 Mandatory Access Control
-├── Section 2: Services
-│   ├── 2.1 Time Synchronization
-│   ├── 2.2 Special Purpose Services
-│   └── 2.3 Service Clients
-├── Section 3: Network Configuration
-│   ├── 3.1 Network Parameters (Host)
-│   ├── 3.2 Network Parameters (Host/Router)
-│   ├── 3.3 IPv6
-│   └── 3.4 Uncommon Protocols
-├── Section 4: Logging and Auditing
-│   ├── 4.1 System Accounting (auditd)
-│   └── 4.2 Logging Configuration
-├── Section 5: Access, Authentication, Authorization
-│   ├── 5.1 Cron Configuration
-│   ├── 5.2 SSH Configuration
-│   ├── 5.3 PAM Configuration
-│   ├── 5.4 User Accounts
-│   ├── 5.5 Root Login Restrictions
-│   └── 5.6 su Command Restrictions
-└── Section 6: System Maintenance
-    ├── 6.1 System File Permissions
-    └── 6.2 User and Group Settings
++-- Section 1: Initial Setup
+|   +-- 1.1 Filesystem Configuration
+|   +-- 1.2 Software Updates
+|   +-- 1.3 Filesystem Integrity
+|   +-- 1.4 Secure Boot
+|   +-- 1.5 Process Hardening
+|   `-- 1.6 Mandatory Access Control
++-- Section 2: Services
+|   +-- 2.1 Time Synchronization
+|   +-- 2.2 Special Purpose Services
+|   `-- 2.3 Service Clients
++-- Section 3: Network Configuration
+|   +-- 3.1 Network Parameters (Host)
+|   +-- 3.2 Network Parameters (Host/Router)
+|   +-- 3.3 IPv6
+|   `-- 3.4 Uncommon Protocols
++-- Section 4: Logging and Auditing
+|   +-- 4.1 System Accounting (auditd)
+|   `-- 4.2 Logging Configuration
++-- Section 5: Access, Authentication, Authorization
+|   +-- 5.1 Cron Configuration
+|   +-- 5.2 SSH Configuration
+|   +-- 5.3 PAM Configuration
+|   +-- 5.4 User Accounts
+|   +-- 5.5 Root Login Restrictions
+|   `-- 5.6 su Command Restrictions
+`-- Section 6: System Maintenance
+    +-- 6.1 System File Permissions
+    `-- 6.2 User and Group Settings
 ```
 
 ### Profile Levels
@@ -255,9 +284,9 @@ CIS provides distribution-specific benchmarks:
 
 ### Overview
 
-**Full Name**: Cybersecurity and Infrastructure Security Agency  
-**Authority**: U.S. Department of Homeland Security  
-**Focus**: Critical infrastructure protection and cybersecurity  
+**Full Name**: Cybersecurity and Infrastructure Security Agency
+**Authority**: U.S. Department of Homeland Security
+**Focus**: Critical infrastructure protection and cybersecurity
 **Applicability**: Federal agencies, critical infrastructure, state/local governments
 
 ### About CISA
@@ -393,9 +422,9 @@ CISA provides sector-specific guidance for:
 
 ### Overview
 
-**Full Name**: European Union Agency for Cybersecurity  
-**Authority**: European Union  
-**Focus**: EU-wide cybersecurity policy and standards  
+**Full Name**: European Union Agency for Cybersecurity
+**Authority**: European Union
+**Focus**: EU-wide cybersecurity policy and standards
 **Applicability**: EU member states, organizations operating in EU
 
 ### About ENISA
@@ -523,9 +552,9 @@ EU-wide certification framework for ICT products and services.
 
 ### Overview
 
-**Full Name**: ISO/IEC 27001:2022 Information Security Management  
-**Authority**: International Organization for Standardization (ISO)  
-**Version**: ISO/IEC 27001:2022 (current), ISO/IEC 27001:2013 (previous)  
+**Full Name**: ISO/IEC 27001:2022 Information Security Management
+**Authority**: International Organization for Standardization (ISO)
+**Version**: ISO/IEC 27001:2022 (current), ISO/IEC 27001:2013 (previous)
 **Applicability**: Global - all organizations implementing ISMS
 
 ### About ISO 27001
@@ -657,9 +686,9 @@ ISO/IEC 27001 is the international standard for information security management 
 
 ### Overview
 
-**Full Name**: National Institute of Standards and Technology  
-**Authority**: U.S. Department of Commerce  
-**Focus**: Federal information security standards and guidelines  
+**Full Name**: National Institute of Standards and Technology
+**Authority**: U.S. Department of Commerce
+**Focus**: Federal information security standards and guidelines
 **Applicability**: Federal agencies, contractors, critical infrastructure
 
 ### About NIST
@@ -678,31 +707,31 @@ NIST develops cybersecurity standards, guidelines, best practices, and other res
 
 #### Control Families (20 families)
 
-**Access Control (AC)**: Account management, access enforcement, least privilege  
-**Awareness and Training (AT)**: Security awareness, role-based training  
-**Audit and Accountability (AU)**: Audit logging, review, retention  
-**Assessment, Authorization, and Monitoring (CA)**: Security assessments, continuous monitoring  
-**Configuration Management (CM)**: Baseline configurations, change control  
-**Contingency Planning (CP)**: Incident response, disaster recovery  
-**Identification and Authentication (IA)**: User and device identification  
-**Incident Response (IR)**: Incident handling, reporting  
-**Maintenance (MA)**: System maintenance, tools  
-**Media Protection (MP)**: Media access, storage, transport  
-**Physical and Environmental Protection (PE)**: Physical access, monitoring  
-**Planning (PL)**: Security planning, rules of behavior  
-**Program Management (PM)**: Security program management  
-**Personnel Security (PS)**: Position categorization, screening  
-**PII Processing and Transparency (PT)**: Privacy controls  
-**Risk Assessment (RA)**: Risk assessment, vulnerability scanning  
-**System and Services Acquisition (SA)**: Acquisition process, supply chain  
-**System and Communications Protection (SC)**: Application partitioning, boundary protection  
-**System and Information Integrity (SI)**: Flaw remediation, malicious code protection  
+**Access Control (AC)**: Account management, access enforcement, least privilege
+**Awareness and Training (AT)**: Security awareness, role-based training
+**Audit and Accountability (AU)**: Audit logging, review, retention
+**Assessment, Authorization, and Monitoring (CA)**: Security assessments, continuous monitoring
+**Configuration Management (CM)**: Baseline configurations, change control
+**Contingency Planning (CP)**: Incident response, disaster recovery
+**Identification and Authentication (IA)**: User and device identification
+**Incident Response (IR)**: Incident handling, reporting
+**Maintenance (MA)**: System maintenance, tools
+**Media Protection (MP)**: Media access, storage, transport
+**Physical and Environmental Protection (PE)**: Physical access, monitoring
+**Planning (PL)**: Security planning, rules of behavior
+**Program Management (PM)**: Security program management
+**Personnel Security (PS)**: Position categorization, screening
+**PII Processing and Transparency (PT)**: Privacy controls
+**Risk Assessment (RA)**: Risk assessment, vulnerability scanning
+**System and Services Acquisition (SA)**: Acquisition process, supply chain
+**System and Communications Protection (SC)**: Application partitioning, boundary protection
+**System and Information Integrity (SI)**: Flaw remediation, malicious code protection
 **Supply Chain Risk Management (SR)**: Supply chain security
 
 #### Control Baselines
 
-**Low Impact**: Basic protection (53 controls)  
-**Moderate Impact**: Moderate protection (325 controls)  
+**Low Impact**: Basic protection (53 controls)
+**Moderate Impact**: Moderate protection (325 controls)
 **High Impact**: High protection (421 controls)
 
 #### Control Enhancement Levels
@@ -834,9 +863,9 @@ NIST develops cybersecurity standards, guidelines, best practices, and other res
 
 ### Overview
 
-**Full Name**: National Security Agency Cybersecurity Directorate  
-**Authority**: U.S. National Security Agency  
-**Focus**: Defense-grade security, classified systems, advanced threats  
+**Full Name**: National Security Agency Cybersecurity Directorate
+**Authority**: U.S. National Security Agency
+**Focus**: Defense-grade security, classified systems, advanced threats
 **Applicability**: DoD, Intelligence Community, NSS, defense contractors
 
 ### About NSA Cybersecurity
@@ -849,8 +878,8 @@ NSA Cybersecurity prevents and eradicates threats to U.S. national security syst
 
 #### Security-Enhanced Linux (SELinux)
 
-**Development**: Created by NSA  
-**Purpose**: Mandatory Access Control (MAC) for Linux  
+**Development**: Created by NSA
+**Purpose**: Mandatory Access Control (MAC) for Linux
 **Status**: Integrated into Linux kernel
 
 **Key Features**:
@@ -968,9 +997,9 @@ NSA works with NIST on cryptographic standards:
 
 ### Overview
 
-**Full Name**: Defense Information Systems Agency Security Technical Implementation Guides  
-**Authority**: U.S. Department of Defense  
-**Focus**: DoD security requirements for information systems  
+**Full Name**: Defense Information Systems Agency Security Technical Implementation Guides
+**Authority**: U.S. Department of Defense
+**Focus**: DoD security requirements for information systems
 **Applicability**: DoD systems, defense contractors, federal agencies
 
 ### About DISA
@@ -1012,12 +1041,12 @@ STIGs are configuration standards for DoD systems. They contain technical guidan
 
 #### STIG Components
 
-**Vulnerability ID (VID)**: Unique identifier (V-XXXXXX)  
-**Rule ID**: STIG rule identifier (SV-XXXXXX)  
-**STIG ID**: Control identifier  
-**Severity**: CAT I, CAT II, or CAT III  
-**Check Text**: How to verify compliance  
-**Fix Text**: How to remediate  
+**Vulnerability ID (VID)**: Unique identifier (V-XXXXXX)
+**Rule ID**: STIG rule identifier (SV-XXXXXX)
+**STIG ID**: Control identifier
+**Severity**: CAT I, CAT II, or CAT III
+**Check Text**: How to verify compliance
+**Fix Text**: How to remediate
 
 ### Linux STIG Coverage
 
@@ -1083,9 +1112,9 @@ STIGs are configuration standards for DoD systems. They contain technical guidan
 **Hierarchy**:
 ```
 DoD Instruction 8500.01
-    ↓
+    v
 Security Requirements Guide (SRG)
-    ↓
+    v
 Security Technical Implementation Guide (STIG)
 ```
 
@@ -1131,6 +1160,299 @@ STIGs are part of the Risk Management Framework (RMF) process:
 - STIG Downloads: https://public.cyber.mil/stigs/downloads/
 - STIG Tools: https://public.cyber.mil/stigs/srg-stig-tools/
 - SCAP Compliance: https://public.cyber.mil/stigs/scap/
+
+## ACSC Essential 8
+
+### Overview
+
+**Focus**: Australian Cyber Security Centre Essential 8 + Information Security Manual (ISM)
+**Authority**: Australian Cyber Security Centre (ACSC), Australian Signals Directorate (ASD)
+**Applicability**: Australian Government, critical infrastructure, defense
+
+### Standards Sources
+
+#### Essential Eight Maturity Model
+
+The Essential Eight is a baseline of mitigation strategies for organizations
+to mitigate cybersecurity incidents. It defines three maturity levels (ML1,
+ML2, ML3).
+
+- **URL**: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight
+
+The Essential Eight strategies:
+
+1. **Application Control** - allowlist applications
+2. **Patch Applications** - keep applications current
+3. **Configure Microsoft Office Macro Settings** - restrict macro execution
+4. **User Application Hardening** - harden web browsers, PDF readers, etc.
+5. **Restrict Administrative Privileges** - least privilege
+6. **Patch Operating Systems** - keep OS current
+7. **Multi-Factor Authentication** - phishing-resistant where possible
+8. **Regular Backups** - tested, isolated, retained
+
+#### Information Security Manual (ISM)
+
+A comprehensive cyber security framework for Australian Government entities.
+
+- **URL**: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism
+
+### Implementation in Audit Tool
+
+The ACSC module evaluates host-side technical indicators of E8 ML1-3 controls:
+allowlisting (AppArmor/SELinux/fapolicyd), patching (unattended-upgrades),
+hardening (kernel sysctls), MFA (PAM modules), and backups (rsync/borg/restic).
+
+---
+
+## CMMC
+
+### Overview
+
+**Focus**: DoD Cybersecurity Maturity Model Certification 2.0
+**Authority**: U.S. Department of Defense (DoD), CMMC Accreditation Body
+**Applicability**: Defense Industrial Base (DIB) contractors handling Controlled Unclassified Information (CUI)
+
+### Standards Sources
+
+#### CMMC 2.0 Framework
+
+Three certification levels:
+
+- **Level 1 (Foundational)**: 17 basic safeguarding requirements (FAR 52.204-21)
+- **Level 2 (Advanced)**: 110 NIST SP 800-171 Rev 2 practices
+- **Level 3 (Expert)**: NIST SP 800-172 enhanced security requirements
+
+**URLs**:
+- https://dodcio.defense.gov/CMMC/
+- https://csrc.nist.gov/publications/detail/sp/800-171/rev-2/final
+- https://csrc.nist.gov/publications/detail/sp/800-172/final
+
+#### DFARS Clauses
+
+- **DFARS 252.204-7012** - CUI safeguarding and incident reporting
+- **DFARS 252.204-7019** - SPRS (Supplier Performance Risk System)
+- **DFARS 252.204-7020** - NIST SP 800-171 DoD Assessment
+
+**URL**: https://www.acquisition.gov/dfars
+
+### Implementation in Audit Tool
+
+The CMMC module evaluates host-level technical controls aligning to CMMC L1
+basic safeguarding, L2 NIST 800-171 controls (across 14 control families),
+and L3 NIST 800-172 enhanced practices (penetration resistance, threat
+hunting, cyber resiliency).
+
+---
+
+## Distribution-Specific Baselines
+
+### Overview
+
+**Focus**: Distribution-specific hardening baselines for Linux distributions
+**Authority**: Distribution maintainers, security teams, vendor hardening guides
+**Applicability**: Multi-distribution Linux fleets
+
+### Standards Sources
+
+#### Debian Hardening Manual
+- **URL**: https://www.debian.org/doc/manuals/securing-debian-manual/
+
+#### Red Hat Enterprise Linux 9 Security Guide
+- **URL**: https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html/security_hardening/
+
+#### Ubuntu Security Guide (USG)
+- **URL**: https://ubuntu.com/security/certifications/docs/usg
+
+#### SUSE Linux Enterprise Security Guide
+- **URL**: https://documentation.suse.com/sles/
+
+#### Arch Linux Security
+- **URL**: https://wiki.archlinux.org/title/Security
+
+### Implementation in Audit Tool
+
+The DistBaseline module performs OS-family-aware hardening verification.
+Checks fire conditionally based on detected distribution. Coverage includes
+mount options, systemd unit hardening, boot security, crypto policies,
+kernel features, time sync, account security, audit dispatcher, and per-distro
+extended checks.
+
+---
+
+## EDR (MITRE ATT&CK)
+
+### Overview
+
+**Focus**: Endpoint Detection & Response posture and MITRE ATT&CK technique coverage
+**Authority**: MITRE Corporation; commercial EDR vendors
+**Applicability**: All organizations measuring detection capability
+
+### Standards Sources
+
+#### MITRE ATT&CK Framework
+A globally-accessible knowledge base of adversary tactics and techniques.
+
+- **URL**: https://attack.mitre.org/
+
+Covered tactics (selected):
+- **TA0003 Persistence** - T1543 (System Process), T1547 (Boot/Logon
+  Autostart), T1053 (Scheduled Task), T1546 (Event Triggered Execution)
+- **TA0005 Defense Evasion** - T1070 (Indicator Removal), T1562 (Impair
+  Defenses)
+
+#### NIST SP 800-94 - Guide to Intrusion Detection and Prevention Systems
+- **URL**: https://csrc.nist.gov/publications/detail/sp/800-94/final
+
+### Implementation in Audit Tool
+
+The EDR module evaluates the host's detection posture: presence of EDR
+products (Defender, CrowdStrike, SentinelOne, Falco, Wazuh, osquery), auditd
+ruleset depth for ATT&CK technique coverage, eBPF/LSM capability, container
+runtime visibility, and process accounting.
+
+---
+
+## GDPR
+
+### Overview
+
+**Focus**: EU General Data Protection Regulation technical and organizational measures
+**Authority**: European Union (Regulation (EU) 2016/679)
+**Applicability**: Any organization processing personal data of EU residents
+
+### Standards Sources
+
+#### Regulation (EU) 2016/679 - GDPR
+- **URL**: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- **URL**: https://gdpr-info.eu/
+
+Key articles audited:
+
+- **Article 5** - Principles relating to processing of personal data
+- **Article 17** - Right to erasure ("right to be forgotten")
+- **Article 25** - Data protection by design and by default
+- **Article 30** - Records of processing activities
+- **Article 32** - Security of processing
+- **Article 33** - Notification of personal data breach to supervisory authority
+- **Article 44** - General principle for transfers (international)
+
+### Implementation in Audit Tool
+
+The GDPR module audits host-level technical controls supporting GDPR
+compliance: log retention (Article 5), secure deletion (Article 17),
+default-restrictive permissions (Article 25), audit logging (Article 30),
+pseudonymization libraries and encryption (Article 32), log forwarding for
+breach detection (Article 33), and VPN/encryption tools for international
+transfers (Article 44).
+
+---
+
+## HIPAA
+
+### Overview
+
+**Focus**: US HIPAA Security Rule (45 CFR Part 164)
+**Authority**: U.S. Department of Health and Human Services (HHS)
+**Applicability**: Covered entities and business associates handling PHI
+
+### Standards Sources
+
+#### 45 CFR Part 164 - HIPAA Security Rule
+- **URL**: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164
+
+Subparts audited:
+
+- **Subpart C - 164.302-318** - Security Standards for the Protection of EPHI
+  - 164.308 Administrative Safeguards
+  - 164.310 Physical Safeguards
+  - 164.312 Technical Safeguards
+  - 164.314 Organizational Requirements
+  - 164.316 Policies and Procedures Requirements
+- **Subpart D - 164.400-414** - Notification in the Case of Breach of
+  Unsecured Protected Health Information
+
+#### NIST SP 800-66 Rev 2 - Implementing the HIPAA Security Rule
+- **URL**: https://csrc.nist.gov/publications/detail/sp/800-66/rev-2/final
+
+### Implementation in Audit Tool
+
+The HIPAA module audits host-level technical and administrative safeguards:
+account lifecycle (164.308), USB/physical access controls (164.310), unique
+user IDs and encryption (164.312), policy/procedure indicators (164.316),
+and breach notification readiness (Subpart D).
+
+---
+
+## PCI DSS
+
+### Overview
+
+**Focus**: Payment Card Industry Data Security Standard v4.0
+**Authority**: PCI Security Standards Council (PCI SSC)
+**Applicability**: Any entity that stores, processes, or transmits cardholder data
+
+### Standards Sources
+
+#### PCI DSS v4.0.1
+- **URL**: https://www.pcisecuritystandards.org/
+
+The 12 Requirements:
+
+1. **Install and maintain network security controls**
+2. **Apply secure configurations to all system components**
+3. **Protect stored account data**
+4. **Protect cardholder data with strong cryptography during transmission**
+5. **Protect all systems and networks from malicious software**
+6. **Develop and maintain secure systems and software**
+7. **Restrict access to system components and cardholder data by business need-to-know**
+8. **Identify users and authenticate access to system components**
+9. **Restrict physical access to cardholder data**
+10. **Log and monitor all access to system components and cardholder data**
+11. **Test security of systems and networks regularly**
+12. **Support information security with organizational policies and programs**
+
+### Implementation in Audit Tool
+
+The PCI-DSS module audits host-level technical controls aligning to all 12 PCI
+DSS v4.0.1 requirements: firewall (Req 1), secure configurations (Req 2), LUKS
+and FIPS (Req 3), TLS 1.2+ and SSH cipher hardening (Req 4), AV/EDR (Req 5),
+patch automation (Req 6), least privilege (Req 7), MFA and faillock (Req 8),
+USB controls (Req 9), auditd with comprehensive ruleset and remote forwarding
+(Req 10), vulnerability scanning and FIM (Req 11), policy indicators (Req 12).
+
+---
+
+## SOC 2
+
+### Overview
+
+**Focus**: AICPA Trust Services Criteria for SOC 2 reports
+**Authority**: American Institute of Certified Public Accountants (AICPA)
+**Applicability**: Service organizations subject to SOC 2 Type II
+
+### Standards Sources
+
+#### AICPA Trust Services Criteria (2017, with 2022 updates)
+- **URL**: https://www.aicpa-cima.com/
+
+Trust Services Criteria:
+
+- **Security (Common Criteria)** - CC1 through CC9
+- **Availability (A1)**
+- **Confidentiality (C1)**
+- **Processing Integrity (PI)**
+- **Privacy (P)**
+
+### Implementation in Audit Tool
+
+The SOC2 module audits host-level technical controls supporting all five
+trust principles. Common Criteria coverage: control environment (CC1),
+communication (CC2), risk assessment (CC3), monitoring (CC4), control
+activities (CC5), logical access (CC6), system operations (CC7), change
+management (CC8), risk mitigation (CC9). Additional coverage: backups (A1),
+encryption (C1), FIM (PI), pseudonymization and erasure (P).
+
+---
 
 ## Framework Comparison
 
@@ -1196,8 +1518,8 @@ Common security controls across frameworks:
 | Framework | Control ID | Requirement |
 |-----------|-----------|-------------|
 | Core | Password Policy | Complexity, aging, history |
-| CIS | 5.4.1 | Password expiration ≤ 365 days |
-| ISO 27001 | A.9.4.3 | Password management system |
+| CIS | 5.4.1 | Password expiration <= 365 days |
+| ISO 27001 | A.5.17 | Authentication information |
 | NIST 800-53 | IA-5 | Authenticator management |
 | STIG | V-204392 | Password minimum length 15 chars |
 
@@ -1207,7 +1529,7 @@ Common security controls across frameworks:
 |-----------|-----------|-------------|
 | Core | Audit Logging | Comprehensive logging enabled |
 | CIS | 4.1 | auditd installed and enabled |
-| ISO 27001 | A.12.4.1 | Event logging |
+| ISO 27001 | A.8.15 | Logging |
 | NIST 800-53 | AU-2 | Audit events |
 | NIST CSF | DE.CM | Continuous monitoring |
 | STIG | V-204486 | Audit events for account access |
@@ -1219,7 +1541,7 @@ Common security controls across frameworks:
 | Core | Data Protection | Encryption at rest and in transit |
 | CIS | Multiple | Cryptographic configuration |
 | ENISA | Cryptographic Controls | Strong cryptography |
-| ISO 27001 | A.10.1 | Cryptographic controls |
+| ISO 27001 | A.8.24 | Use of cryptography |
 | NIST 800-53 | SC-8 | Transmission confidentiality |
 | NSA | Crypto Standards | CNSA Suite algorithms |
 
@@ -1261,4 +1583,4 @@ Organizations often need to attest compliance to multiple frameworks:
 
 ---
 
-[← Back to Module Documentation](Module-Documentation) | [Home](Home) | [Next: Development Guide →](Development-Guide)
+[<- Back to Module Documentation](Module-Documentation) | [Home](Home) | [Next: Development Guide ->](Development-Guide)
