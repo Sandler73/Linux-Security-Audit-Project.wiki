@@ -15,7 +15,7 @@ Welcome to the documentation for the Linux Security Audit Project! This wiki pro
 
 ## What Is This Tool?
 
-The Linux Security Audit Project is a comprehensive Python-based security compliance auditing tool that:
+The Linux Security Audit Project is a Python-based security compliance auditing tool that:
 
 * Performs **2,297 automated security checks** across **16 compliance frameworks**
 * Generates reports in **multiple formats** (HTML, JSON, CSV, XML, Console) with companion JSON metadata
@@ -36,7 +36,7 @@ The Linux Security Audit Project is a comprehensive Python-based security compli
 
 The audit tool covers 16 frameworks split into two groups:
 
-#### Original Core Frameworks (v2.0 baseline + v3.3 expansion)
+#### Security Frameworks
 
 | Module | Framework | Checks |
 |--------|-----------|-------:|
@@ -49,7 +49,7 @@ The audit tool covers 16 frameworks split into two groups:
 | **NSA** | NSA Guidance + CNSA 2.0 + K8s Hardening + Encrypted DNS + eBPF | 193 |
 | **STIG** | DISA STIGs (V-numbers) + SRG-APP-SRC/WEB/DB/CTR/NET | 205 |
 
-#### Phase 3 Expansion Modules (v3.0+)
+#### Additional Frameworks
 
 | Module | Framework | Checks |
 |--------|-----------|-------:|
@@ -144,8 +144,8 @@ For each of the 16 modules:
 
 **Detailed information about each security framework**
 
-Comprehensive documentation on:
-**Original Core Frameworks**:
+Documentation on:
+**Security Frameworks**:
 
 * **Core**: Baseline security, OS detection, distribution-specific guidance
 * **CIS**: Benchmark sections 1-6, scored recommendations, implementation groups
@@ -156,7 +156,7 @@ Comprehensive documentation on:
 * **NSA**: SELinux/MAC, FIPS 140-3, kernel hardening, CSfC, NSA CSAs
 * **STIG**: V-numbers (RHEL 9, Ubuntu 22.04), GPOS SRG, Container SRG
 
-**Phase 3 Expansion Frameworks**:
+**Additional Frameworks**:
 
 * **ACSC**: Australian Essential 8 ML1-3 + ISM
 * **CMMC**: DoD CMMC 2.0 (L1, L2, L3) + DFARS 7012/7019/7020
@@ -424,7 +424,7 @@ See [CHANGELOG.md](https://github.com/Sandler73/Linux-Security-Audit-Project/blo
 
 ## Thank You!
 
-Thank you for using the Linux Security Audit Project! This tool is maintained by volunteers and supported by the security community.
+Thank you for using the Linux Security Audit Project. This project is maintained by Sandler73.
 
 **Questions? Issues? Ideas?** We'd love to hear from you:
 * [Open a Discussion](https://github.com/Sandler73/Linux-Security-Audit-Project/discussions)
