@@ -1,6 +1,6 @@
 # Examples
 
-**Version**: 3.3
+**Version**: 3.9
 **Last Updated**: April 2026
 
 ---
@@ -26,7 +26,7 @@ All examples on this page were captured on the following test system:
 
 ### Module Quick Reference
 
-**Original Core Modules** (v2.0 baseline + v3.3 expansion)
+**Security Framework Modules**
 
 | Module | Checks | Section | Focus |
 |--------|-------:|---------|-------|
@@ -39,7 +39,7 @@ All examples on this page were captured on the following test system:
 | [NSA](#nsa-module) | 193 | [Jump v](#nsa-module) | SELinux/MAC, kernel hardening, FIPS |
 | [STIG](#stig-module) | 205 | [Jump v](#stig-module) | DISA STIGs (V-numbers, GPOS SRG) |
 
-**Phase 3 Expansion Modules** (v3.0+)
+**Additional Framework Modules**
 
 | Module | Checks | Section | Focus |
 |--------|-------:|---------|-------|
@@ -64,7 +64,7 @@ All examples on this page were captured on the following test system:
 **Checks**: 153
 **Version**: 2.0
 
-The Core module performs a comprehensive baseline security assessment for Linux systems based on industry best practices and OS-specific security guidance. It serves as the foundational module that all other framework-specific modules build upon.
+The Core module performs a baseline security assessment for Linux systems based on industry best practices and OS-specific security guidance. It serves as the foundational module that all other framework-specific modules build upon.
 
 **Security Domains Covered:**
 
