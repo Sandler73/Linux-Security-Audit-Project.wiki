@@ -1,7 +1,7 @@
 # Examples
 
-**Version**: 2.0  
-**Last Updated**: April 2026  
+**Version**: 3.3
+**Last Updated**: April 2026
 
 ---
 
@@ -20,24 +20,39 @@ All examples on this page were captured on the following test system:
 | **Operating System** | Ubuntu 24.04 LTS |
 | **Kernel** | *(to be filled)* |
 | **Python Version** | 3.12.x |
-| **Tool Version** | 2.0 |
+| **Tool Version** | 3.3 |
 | **Execution Mode** | Root (sudo) |
 | **Date Captured** | *(to be filled)* |
 
 ### Module Quick Reference
 
+**Original Core Modules** (v2.0 baseline + v3.3 expansion)
+
 | Module | Checks | Section | Focus |
-|--------|--------|---------|-------|
-| [Core](#core-module) | 153 | [Jump ↓](#core-module) | Baseline security, OS detection, system hardening |
-| [CIS](#cis-module) | 212 | [Jump ↓](#cis-module) | CIS Benchmarks sections 1-6 |
-| [CISA](#cisa-module) | 147 | [Jump ↓](#cisa-module) | BODs, KEV catalog, zero trust |
-| [ENISA](#enisa-module) | 97 | [Jump ↓](#enisa-module) | EU cybersecurity, GDPR-aligned controls |
-| [ISO27001](#iso27001-module) | 115 | [Jump ↓](#iso27001-module) | ISO 27001:2022 Annex A technical controls |
-| [NIST](#nist-module) | 172 | [Jump ↓](#nist-module) | NIST 800-53 R5, CSF 2.0, 800-171 |
-| [NSA](#nsa-module) | 144 | [Jump ↓](#nsa-module) | SELinux/MAC, kernel hardening, cryptography |
-| [STIG](#stig-module) | 167 | [Jump ↓](#stig-module) | DISA STIGs, V-numbers, CAT I/II/III |
-| **Total** | **1,207** | | |
-| [HTML Report](#html-report-example) | — | [Jump ↓](#html-report-example) | Interactive report with dashboard |
+|--------|-------:|---------|-------|
+| [Core](#core-module) | 185 | [Jump v](#core-module) | Baseline security, OS detection, system hardening, attack-surface |
+| [CIS](#cis-module) | 258 | [Jump v](#cis-module) | CIS Benchmarks sections 1-6 |
+| [CISA](#cisa-module) | 196 | [Jump v](#cisa-module) | CPG, ZTMM, BOD 22-01/23-01, KEV |
+| [ENISA](#enisa-module) | 142 | [Jump v](#enisa-module) | EU cybersecurity, NIS2, DORA |
+| [ISO27001](#iso27001-module) | 147 | [Jump v](#iso27001-module) | ISO 27001:2022 + 27017/27018/27701 |
+| [NIST](#nist-module) | 234 | [Jump v](#nist-module) | NIST 800-53 R5, CSF 2.0, 800-171, 800-207 |
+| [NSA](#nsa-module) | 193 | [Jump v](#nsa-module) | SELinux/MAC, kernel hardening, FIPS |
+| [STIG](#stig-module) | 205 | [Jump v](#stig-module) | DISA STIGs (V-numbers, GPOS SRG) |
+
+**Phase 3 Expansion Modules** (v3.0+)
+
+| Module | Checks | Section | Focus |
+|--------|-------:|---------|-------|
+| [ACSC](#acsc-module) | 69 | [Jump v](#acsc-module) | Australian Essential 8 + ISM |
+| [CMMC](#cmmc-module) | 94 | [Jump v](#cmmc-module) | DoD CMMC 2.0 + NIST 800-172 |
+| [DistBaseline](#distbaseline-module) | 90 | [Jump v](#distbaseline-module) | Distribution-specific baselines |
+| [EDR](#edr-module) | 87 | [Jump v](#edr-module) | MITRE ATT&CK detection coverage |
+| [GDPR](#gdpr-module) | 75 | [Jump v](#gdpr-module) | EU GDPR Articles |
+| [HIPAA](#hipaa-module) | 114 | [Jump v](#hipaa-module) | 45 CFR Part 164 |
+| [PCI](#pci-module) | 110 | [Jump v](#pci-module) | PCI DSS v4.0 (12 Requirements) |
+| [SOC2](#soc2-module) | 98 | [Jump v](#soc2-module) | Trust Services Criteria |
+| **Total** | **2,297** | | |
+| [HTML Report](#html-report-example) | - | [Jump v](#html-report-example) | Interactive report with dashboard |
 
 ---
 
@@ -45,27 +60,27 @@ All examples on this page were captured on the following test system:
 
 ### Description
 
-**File**: `modules/module_core.py`  
-**Checks**: 153  
-**Version**: 2.0  
+**File**: `modules/module_core.py`
+**Checks**: 153
+**Version**: 2.0
 
 The Core module performs a comprehensive baseline security assessment for Linux systems based on industry best practices and OS-specific security guidance. It serves as the foundational module that all other framework-specific modules build upon.
 
 **Security Domains Covered:**
 
-- **OS Detection and Version Management** — Identifies the Linux distribution family (Debian, Red Hat, SUSE, Arch), version, codename, and end-of-life status. This detection drives OS-specific checks throughout the entire audit.
-- **Package Management Security** — Distribution-aware checks for APT (Debian/Ubuntu), YUM/DNF (RHEL/Fedora/Rocky/Alma), Zypper (SUSE/openSUSE), and Pacman (Arch/Manjaro). Covers repository authentication, automatic security updates, and package integrity verification.
-- **Service Management and Hardening** — Evaluates systemd service configurations, identifies unnecessary or dangerous services (telnet, rsh, rexec, NFS, SNMP), and checks for proper service isolation using systemd security directives.
-- **User and Group Security** — Audits password policies, account lockout settings, PAM configuration, sudo access controls, empty password accounts, UID 0 accounts, login shell restrictions, and home directory permissions.
-- **Filesystem Security and Permissions** — Checks critical file permissions (/etc/passwd, /etc/shadow, /etc/group, /etc/gshadow), world-writable directories, sticky bit enforcement, SUID/SGID binaries, and mount option hardening (noexec, nosuid, nodev on /tmp, /var/tmp, /dev/shm).
-- **Network Configuration Baseline** — Validates IP forwarding disabled, ICMP redirect handling, source routing controls, TCP SYN cookies, reverse path filtering, and IPv6 configuration. Checks for listening services on unexpected ports.
-- **Process and Memory Security** — Evaluates ASLR (Address Space Layout Randomization), kernel pointer restriction (kptr_restrict), dmesg restriction, core dump configuration, and ptrace scope controls.
-- **System Updates and Patch Management** — Checks for pending security updates, automatic update configuration, and repository freshness.
-- **Security Tools and Monitoring** — Verifies presence and status of intrusion detection systems (AIDE, OSSEC, Tripwire), antivirus tools (ClamAV), and audit frameworks (auditd).
-- **Boot Security** — Validates GRUB bootloader password protection, secure boot configuration, and boot partition permissions.
-- **Mandatory Access Control** — Checks SELinux status and mode (Red Hat) or AppArmor profiles and enforcement (Debian/Ubuntu).
-- **Container and Cloud Security** — Detects containerized environments (Docker, LXC, systemd-nspawn) and cloud platforms (AWS, Azure, GCP) with environment-appropriate check adjustments.
-- **Cryptographic Policy** — Validates system-wide crypto policies (Red Hat crypto-policies), TLS minimum versions, and deprecated algorithm exclusion.
+- **OS Detection and Version Management** - Identifies the Linux distribution family (Debian, Red Hat, SUSE, Arch), version, codename, and end-of-life status. This detection drives OS-specific checks throughout the entire audit.
+- **Package Management Security** - Distribution-aware checks for APT (Debian/Ubuntu), YUM/DNF (RHEL/Fedora/Rocky/Alma), Zypper (SUSE/openSUSE), and Pacman (Arch/Manjaro). Covers repository authentication, automatic security updates, and package integrity verification.
+- **Service Management and Hardening** - Evaluates systemd service configurations, identifies unnecessary or dangerous services (telnet, rsh, rexec, NFS, SNMP), and checks for proper service isolation using systemd security directives.
+- **User and Group Security** - Audits password policies, account lockout settings, PAM configuration, sudo access controls, empty password accounts, UID 0 accounts, login shell restrictions, and home directory permissions.
+- **Filesystem Security and Permissions** - Checks critical file permissions (/etc/passwd, /etc/shadow, /etc/group, /etc/gshadow), world-writable directories, sticky bit enforcement, SUID/SGID binaries, and mount option hardening (noexec, nosuid, nodev on /tmp, /var/tmp, /dev/shm).
+- **Network Configuration Baseline** - Validates IP forwarding disabled, ICMP redirect handling, source routing controls, TCP SYN cookies, reverse path filtering, and IPv6 configuration. Checks for listening services on unexpected ports.
+- **Process and Memory Security** - Evaluates ASLR (Address Space Layout Randomization), kernel pointer restriction (kptr_restrict), dmesg restriction, core dump configuration, and ptrace scope controls.
+- **System Updates and Patch Management** - Checks for pending security updates, automatic update configuration, and repository freshness.
+- **Security Tools and Monitoring** - Verifies presence and status of intrusion detection systems (AIDE, OSSEC, Tripwire), antivirus tools (ClamAV), and audit frameworks (auditd).
+- **Boot Security** - Validates GRUB bootloader password protection, secure boot configuration, and boot partition permissions.
+- **Mandatory Access Control** - Checks SELinux status and mode (Red Hat) or AppArmor profiles and enforcement (Debian/Ubuntu).
+- **Container and Cloud Security** - Detects containerized environments (Docker, LXC, systemd-nspawn) and cloud platforms (AWS, Azure, GCP) with environment-appropriate check adjustments.
+- **Cryptographic Policy** - Validates system-wide crypto policies (Red Hat crypto-policies), TLS minimum versions, and deprecated algorithm exclusion.
 
 **OS-Specific Coverage:**
 - Debian-based (Ubuntu, Debian, Linux Mint, Kali): Debian Security Advisories (DSA), Ubuntu Security Notices (USN), APT security configuration
@@ -81,7 +96,7 @@ The Core module performs a comprehensive baseline security assessment for Linux 
 [Paste Core module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -89,15 +104,15 @@ The Core module performs a comprehensive baseline security assessment for Linux 
 
 ### Description
 
-**File**: `modules/module_cis.py`  
-**Checks**: 212  
-**Version**: 2.0  
+**File**: `modules/module_cis.py`
+**Checks**: 212
+**Version**: 2.0
 
 The CIS module implements comprehensive Center for Internet Security (CIS) Benchmark controls for Linux systems. CIS Benchmarks are consensus-based security configuration guidelines developed by a global community of cybersecurity experts and are widely recognized as the industry standard for system hardening.
 
 **CIS Benchmark Sections Covered:**
 
-- **Section 1 — Initial Setup**
+- **Section 1 - Initial Setup**
   - **1.1 Filesystem Configuration**: Disabling unused filesystems (cramfs, freevxfs, jffs2, hfs, hfsplus, squashfs, udf, vfat), /tmp and /var/tmp mount options (noexec, nosuid, nodev), separate partitions for /var, /var/log, /var/log/audit, /home
   - **1.2 Package Management**: GPG key verification for packages, repository authentication
   - **1.4 Secure Boot Settings**: GRUB bootloader configuration, boot password protection, single-user mode authentication
@@ -105,31 +120,31 @@ The CIS module implements comprehensive Center for Internet Security (CIS) Bench
   - **1.6 Mandatory Access Control**: SELinux or AppArmor enabled and enforcing, unconfined processes
   - **1.7 Warning Banners**: Login banners for /etc/motd, /etc/issue, /etc/issue.net with no OS/kernel information leakage
 
-- **Section 2 — Services**
+- **Section 2 - Services**
   - **2.1 Time Synchronization**: NTP or chrony configured and running
   - **2.2 Special Purpose Services**: X Window System, Avahi, CUPS, DHCP, LDAP, NFS, DNS, FTP, HTTP, IMAP, POP3, Samba, Squid, SNMP, rsync, NIS disabled or secured
   - **2.3 Service Clients**: NIS client, rsh client, talk client, telnet client, LDAP client removed
   - **2.4 Nonessential Services**: Identification and disabling of unnecessary listening services
 
-- **Section 3 — Network Configuration**
+- **Section 3 - Network Configuration**
   - **3.1 Network Parameters (Host Only)**: IP forwarding disabled, packet redirect sending disabled
   - **3.2 Network Parameters (Host and Router)**: Source routed packets, ICMP redirects, secure ICMP redirects, suspicious packets logging, broadcast ICMP requests, bogus ICMP responses, reverse path filtering, TCP SYN cookies
   - **3.3 IPv6**: IPv6 router advertisements, redirect acceptance
   - **3.4 Firewall Configuration**: iptables/nftables installed, default deny policies, loopback traffic rules, outbound and established connections, open ports justified
   - **3.5 Uncommon Network Protocols**: DCCP, SCTP, RDS, TIPC disabled
 
-- **Section 4 — Logging and Auditing**
+- **Section 4 - Logging and Auditing**
   - **4.1 Configure System Accounting (auditd)**: auditd installed and enabled, audit log storage and retention, audit rules for identity changes, permissions, system calls, file access, session events, login/logout, DAC modifications, privileged commands, mount operations, file deletion
   - **4.2 Configure Logging**: rsyslog or syslog-ng installed and configured, remote logging, log file permissions
   - **4.3 Log Rotation**: logrotate configured for all log files
 
-- **Section 5 — Access, Authentication and Authorization**
+- **Section 5 - Access, Authentication and Authorization**
   - **5.1 Configure cron**: cron daemon enabled, crontab permissions (/etc/crontab, /etc/cron.hourly/daily/weekly/monthly, /etc/cron.d), at/cron restricted to authorized users
   - **5.2 SSH Server Configuration**: Protocol version, log level, X11 forwarding, MaxAuthTries, IgnoreRhosts, HostbasedAuthentication, root login, empty passwords, PermitUserEnvironment, strong ciphers, MACs, key exchange algorithms, idle timeout, login grace time, access restrictions, banner
   - **5.3 Configure PAM**: Password creation requirements (pam_pwquality), lockout policy (pam_faillock), password reuse limitation, password hashing algorithm (SHA-512)
   - **5.4 User Accounts and Environment**: Password expiration, minimum days, warning age, inactive lock, default group, default umask, shell timeout
 
-- **Section 6 — System Maintenance**
+- **Section 6 - System Maintenance**
   - **6.1 System File Permissions**: /etc/passwd, /etc/shadow, /etc/group, /etc/gshadow, /etc/passwd-, /etc/shadow-, /etc/group-, /etc/gshadow- permissions and ownership
   - **6.2 User and Group Settings**: No duplicate UIDs, GIDs, user names, or group names; all users have valid home directories; root PATH integrity
 
@@ -141,7 +156,7 @@ The CIS module implements comprehensive Center for Internet Security (CIS) Bench
 [Paste CIS module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -149,38 +164,38 @@ The CIS module implements comprehensive Center for Internet Security (CIS) Bench
 
 ### Description
 
-**File**: `modules/module_cisa.py`  
-**Checks**: 147  
-**Version**: 2.0  
+**File**: `modules/module_cisa.py`
+**Checks**: 147
+**Version**: 2.0
 
 The CISA module implements security checks based on the Cybersecurity and Infrastructure Security Agency's directives, advisories, and best practices for protecting critical infrastructure and federal information systems.
 
 **CISA Directives and Guidance Covered:**
 
 - **Binding Operational Directives (BODs)**
-  - **BOD 18-01**: Enhanced email and web security — DMARC, SPF, DKIM, STARTTLS, HTTPS enforcement
-  - **BOD 19-02**: Vulnerability remediation requirements — critical vulnerability patching timelines
+  - **BOD 18-01**: Enhanced email and web security - DMARC, SPF, DKIM, STARTTLS, HTTPS enforcement
+  - **BOD 19-02**: Vulnerability remediation requirements - critical vulnerability patching timelines
   - **BOD 20-01**: Vulnerability disclosure policy development
-  - **BOD 22-01**: Reducing risk of Known Exploited Vulnerabilities (KEV) — checks for software versions affected by actively exploited CVEs
-  - **BOD 23-01**: Improving asset visibility and vulnerability detection — asset discovery, network-accessible management interfaces
+  - **BOD 22-01**: Reducing risk of Known Exploited Vulnerabilities (KEV) - checks for software versions affected by actively exploited CVEs
+  - **BOD 23-01**: Improving asset visibility and vulnerability detection - asset discovery, network-accessible management interfaces
 
-- **Known Exploited Vulnerabilities (KEV) Catalog** — Validates that system software versions are not listed in CISA's KEV catalog, checks for critical patches against known exploitation vectors
+- **Known Exploited Vulnerabilities (KEV) Catalog** - Validates that system software versions are not listed in CISA's KEV catalog, checks for critical patches against known exploitation vectors
 
-- **Zero Trust Architecture** — Network segmentation, micro-segmentation readiness, least-privilege access, identity verification, continuous monitoring, device trust evaluation
+- **Zero Trust Architecture** - Network segmentation, micro-segmentation readiness, least-privilege access, identity verification, continuous monitoring, device trust evaluation
 
-- **CISA Cybersecurity Performance Goals (CPGs)** — Cross-sector baseline controls including MFA enforcement, strong password policies, known/default password elimination, vendor/OEM security
+- **CISA Cybersecurity Performance Goals (CPGs)** - Cross-sector baseline controls including MFA enforcement, strong password policies, known/default password elimination, vendor/OEM security
 
-- **Supply Chain Security** — Software provenance, package manager integrity, repository authentication, binary verification
+- **Supply Chain Security** - Software provenance, package manager integrity, repository authentication, binary verification
 
-- **Authentication and Access Control** — Multi-factor authentication readiness, privilege escalation controls, session management, remote access hardening
+- **Authentication and Access Control** - Multi-factor authentication readiness, privilege escalation controls, session management, remote access hardening
 
-- **Network Security** — Firewall configuration, network segmentation, DNS security, encrypted communications, listening service minimization
+- **Network Security** - Firewall configuration, network segmentation, DNS security, encrypted communications, listening service minimization
 
-- **Logging and Monitoring** — Centralized logging, log retention, audit trail completeness, anomaly detection readiness
+- **Logging and Monitoring** - Centralized logging, log retention, audit trail completeness, anomaly detection readiness
 
-- **Incident Response Readiness** — IR plan indicators, backup verification, recovery capability, communication security
+- **Incident Response Readiness** - IR plan indicators, backup verification, recovery capability, communication security
 
-- **Data Protection** — Encryption at rest and in transit, data classification readiness, secure data handling
+- **Data Protection** - Encryption at rest and in transit, data classification readiness, secure data handling
 
 ### Console Output
 
@@ -190,7 +205,7 @@ The CISA module implements security checks based on the Cybersecurity and Infras
 [Paste CISA module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -198,23 +213,23 @@ The CISA module implements security checks based on the Cybersecurity and Infras
 
 ### Description
 
-**File**: `modules/module_enisa.py`  
-**Checks**: 97  
-**Version**: 2.0  
+**File**: `modules/module_enisa.py`
+**Checks**: 97
+**Version**: 2.0
 
 The ENISA module implements security checks aligned with the European Union Agency for Cybersecurity (ENISA) guidelines and recommendations. These guidelines support EU member states in achieving cybersecurity resilience and are closely aligned with GDPR technical requirements.
 
 **ENISA Cybersecurity Coverage:**
 
-- **Baseline Security Measures** — Fundamental security controls recommended by ENISA for all organizations, including system hardening, access control, and configuration management
-- **Network Security Controls** — Firewall policies, network segmentation, encrypted communications, DNS security, and network monitoring aligned with ENISA's network security guidelines
-- **System Hardening and Configuration** — OS-level hardening, unnecessary service removal, secure default configurations, and configuration change management
-- **Access Control and Identity Management** — Authentication strength, privilege management, session controls, and identity lifecycle management per ENISA guidelines
-- **Data Protection and Privacy (GDPR-aligned)** — Encryption enforcement, data-at-rest protection, secure data transmission, and privacy-by-design controls that map to GDPR Article 32 technical measures
-- **Logging, Monitoring and Incident Response** — Audit logging completeness, log protection, monitoring coverage, and incident detection and response capabilities
-- **Cryptographic Controls** — TLS configuration, cipher suite strength, certificate management, and deprecated algorithm detection
-- **Vulnerability and Patch Management** — Security update status, automatic patching configuration, and vulnerability scanning readiness
-- **Supply Chain Security** — Package repository integrity, software provenance, and dependency verification
+- **Baseline Security Measures** - Fundamental security controls recommended by ENISA for all organizations, including system hardening, access control, and configuration management
+- **Network Security Controls** - Firewall policies, network segmentation, encrypted communications, DNS security, and network monitoring aligned with ENISA's network security guidelines
+- **System Hardening and Configuration** - OS-level hardening, unnecessary service removal, secure default configurations, and configuration change management
+- **Access Control and Identity Management** - Authentication strength, privilege management, session controls, and identity lifecycle management per ENISA guidelines
+- **Data Protection and Privacy (GDPR-aligned)** - Encryption enforcement, data-at-rest protection, secure data transmission, and privacy-by-design controls that map to GDPR Article 32 technical measures
+- **Logging, Monitoring and Incident Response** - Audit logging completeness, log protection, monitoring coverage, and incident detection and response capabilities
+- **Cryptographic Controls** - TLS configuration, cipher suite strength, certificate management, and deprecated algorithm detection
+- **Vulnerability and Patch Management** - Security update status, automatic patching configuration, and vulnerability scanning readiness
+- **Supply Chain Security** - Package repository integrity, software provenance, and dependency verification
 
 **OS-Specific Adaptations**: Debian-based (APT, AppArmor), Red Hat-based (YUM/DNF, SELinux), SUSE (Zypper), Arch (Pacman)
 
@@ -228,7 +243,7 @@ The ENISA module implements security checks aligned with the European Union Agen
 [Paste ENISA module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -236,39 +251,39 @@ The ENISA module implements security checks aligned with the European Union Agen
 
 ### Description
 
-**File**: `modules/module_iso27001.py`  
-**Checks**: 115  
-**Version**: 2.0  
+**File**: `modules/module_iso27001.py`
+**Checks**: 115
+**Version**: 2.0
 
 The ISO27001 module implements technical controls from ISO/IEC 27001:2022, focusing on the Annex A controls that can be programmatically audited on Linux systems. ISO 27001 is the international standard for information security management systems (ISMS) and is widely used for compliance certification globally.
 
 **ISO 27001:2022 Annex A Controls Covered:**
 
-- **A.8.1 User Endpoint Devices** — Screen lock, session timeout, removable media controls
-- **A.8.2 Privileged Access Rights** — Sudo configuration, privilege escalation controls, root account restrictions
-- **A.8.3 Information Access Restriction** — File permissions, access control lists, umask settings
-- **A.8.4 Access to Source Code** — Source code repository permissions, development tool access
-- **A.8.5 Secure Authentication** — Password complexity, multi-factor readiness, authentication mechanisms (PAM), failed login handling
-- **A.8.6 Capacity Management** — Disk usage monitoring, inode monitoring, resource limits
-- **A.8.7 Protection Against Malware** — Antivirus status (ClamAV), real-time scanning, definition currency
-- **A.8.8 Management of Technical Vulnerabilities** — Patch status, security update configuration, vulnerability scanning
-- **A.8.9 Configuration Management** — Baseline configuration, configuration change tracking, hardening standards
-- **A.8.10 Information Deletion** — Secure delete tools, data retention controls
-- **A.8.11 Data Masking** — Log sanitization, sensitive data handling
-- **A.8.12 Data Leakage Prevention** — Outbound data controls, USB restrictions, network egress filtering
-- **A.8.13 Information Backup** — Backup configuration, backup integrity verification, recovery testing indicators
-- **A.8.15 Logging** — Audit logging (auditd), syslog configuration, log completeness, timestamp synchronization
-- **A.8.16 Monitoring Activities** — System monitoring tools, process monitoring, file integrity monitoring
-- **A.8.17 Clock Synchronization** — NTP/chrony configuration, time source accuracy
-- **A.8.18 Use of Privileged Utility Programs** — Privileged command logging, sudo audit trail
-- **A.8.19 Installation of Software** — Package manager restrictions, unauthorized software detection
-- **A.8.20 Networks Security** — Firewall configuration, network filtering, iptables/nftables rules
-- **A.8.21 Security of Network Services** — SSH hardening, service authentication, network service configuration
-- **A.8.22 Segregation of Networks** — Network segmentation, VLAN configuration, zone isolation
-- **A.8.23 Web Filtering** — DNS filtering, proxy configuration, content filtering
-- **A.8.24 Use of Cryptography** — TLS versions, cipher suites, certificate validity, key management
-- **A.8.25 Secure Development Life Cycle** — Development tool security, code repository controls, build environment hardening
-- **A.8.26 Application Security Requirements** — Application firewall, input validation indicators, secure defaults
+- **A.8.1 User Endpoint Devices** - Screen lock, session timeout, removable media controls
+- **A.8.2 Privileged Access Rights** - Sudo configuration, privilege escalation controls, root account restrictions
+- **A.8.3 Information Access Restriction** - File permissions, access control lists, umask settings
+- **A.8.4 Access to Source Code** - Source code repository permissions, development tool access
+- **A.8.5 Secure Authentication** - Password complexity, multi-factor readiness, authentication mechanisms (PAM), failed login handling
+- **A.8.6 Capacity Management** - Disk usage monitoring, inode monitoring, resource limits
+- **A.8.7 Protection Against Malware** - Antivirus status (ClamAV), real-time scanning, definition currency
+- **A.8.8 Management of Technical Vulnerabilities** - Patch status, security update configuration, vulnerability scanning
+- **A.8.9 Configuration Management** - Baseline configuration, configuration change tracking, hardening standards
+- **A.8.10 Information Deletion** - Secure delete tools, data retention controls
+- **A.8.11 Data Masking** - Log sanitization, sensitive data handling
+- **A.8.12 Data Leakage Prevention** - Outbound data controls, USB restrictions, network egress filtering
+- **A.8.13 Information Backup** - Backup configuration, backup integrity verification, recovery testing indicators
+- **A.8.15 Logging** - Audit logging (auditd), syslog configuration, log completeness, timestamp synchronization
+- **A.8.16 Monitoring Activities** - System monitoring tools, process monitoring, file integrity monitoring
+- **A.8.17 Clock Synchronization** - NTP/chrony configuration, time source accuracy
+- **A.8.18 Use of Privileged Utility Programs** - Privileged command logging, sudo audit trail
+- **A.8.19 Installation of Software** - Package manager restrictions, unauthorized software detection
+- **A.8.20 Networks Security** - Firewall configuration, network filtering, iptables/nftables rules
+- **A.8.21 Security of Network Services** - SSH hardening, service authentication, network service configuration
+- **A.8.22 Segregation of Networks** - Network segmentation, VLAN configuration, zone isolation
+- **A.8.23 Web Filtering** - DNS filtering, proxy configuration, content filtering
+- **A.8.24 Use of Cryptography** - TLS versions, cipher suites, certificate validity, key management
+- **A.8.25 Secure Development Life Cycle** - Development tool security, code repository controls, build environment hardening
+- **A.8.26 Application Security Requirements** - Application firewall, input validation indicators, secure defaults
 
 ### Console Output
 
@@ -278,7 +293,7 @@ The ISO27001 module implements technical controls from ISO/IEC 27001:2022, focus
 [Paste ISO27001 module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -286,27 +301,27 @@ The ISO27001 module implements technical controls from ISO/IEC 27001:2022, focus
 
 ### Description
 
-**File**: `modules/module_nist.py`  
-**Checks**: 172  
-**Version**: 2.0  
+**File**: `modules/module_nist.py`
+**Checks**: 172
+**Version**: 2.0
 
 The NIST module performs exhaustive security checks aligned with the National Institute of Standards and Technology publications. NIST standards are mandatory for U.S. federal information systems and widely adopted as best-practice references by private-sector organizations worldwide.
 
 **NIST 800-53 Rev 5 Control Families:**
 
-- **AC — Access Control** — Account management, access enforcement, separation of duties, least privilege, unsuccessful login attempts, session controls, permitted actions without identification, remote access, wireless access
-- **AU — Audit and Accountability** — Audit events, content of audit records, audit storage capacity, response to audit failures, audit review/analysis/reporting, audit reduction, time stamps, protection of audit information
-- **CM — Configuration Management** — Baseline configuration, configuration change control, security impact analysis, least functionality, software usage restrictions, user-installed software
-- **IA — Identification and Authentication** — User identification, device identification, authenticator management, authenticator feedback, cryptographic module authentication
-- **IR — Incident Response** — Incident response training, incident response testing, incident handling, incident monitoring, incident reporting
-- **SC — System and Communications Protection** — Application partitioning, information in shared resources, denial of service protection, boundary protection, transmission confidentiality/integrity, network disconnect, cryptographic key management, cryptographic protection, public access protections
-- **SI — System and Information Integrity** — Flaw remediation, malicious code protection, information system monitoring, security alerts, software/firmware integrity, spam protection, memory protection
-- **CP — Contingency Planning** — Contingency plan, contingency training, contingency plan testing, information system backup, information system recovery
-- **MA — Maintenance** — Controlled maintenance, maintenance tools, nonlocal maintenance, maintenance personnel
-- **MP — Media Protection** — Media access, media marking, media storage, media transport, media sanitization
-- **PE — Physical and Environmental** — Physical access authorizations, physical access control, monitoring physical access
-- **RA — Risk Assessment** — Security categorization, risk assessment, vulnerability scanning
-- **SA — System and Services Acquisition** — Allocation of resources, system development life cycle, acquisition process, information system documentation, security engineering principles
+- **AC - Access Control** - Account management, access enforcement, separation of duties, least privilege, unsuccessful login attempts, session controls, permitted actions without identification, remote access, wireless access
+- **AU - Audit and Accountability** - Audit events, content of audit records, audit storage capacity, response to audit failures, audit review/analysis/reporting, audit reduction, time stamps, protection of audit information
+- **CM - Configuration Management** - Baseline configuration, configuration change control, security impact analysis, least functionality, software usage restrictions, user-installed software
+- **IA - Identification and Authentication** - User identification, device identification, authenticator management, authenticator feedback, cryptographic module authentication
+- **IR - Incident Response** - Incident response training, incident response testing, incident handling, incident monitoring, incident reporting
+- **SC - System and Communications Protection** - Application partitioning, information in shared resources, denial of service protection, boundary protection, transmission confidentiality/integrity, network disconnect, cryptographic key management, cryptographic protection, public access protections
+- **SI - System and Information Integrity** - Flaw remediation, malicious code protection, information system monitoring, security alerts, software/firmware integrity, spam protection, memory protection
+- **CP - Contingency Planning** - Contingency plan, contingency training, contingency plan testing, information system backup, information system recovery
+- **MA - Maintenance** - Controlled maintenance, maintenance tools, nonlocal maintenance, maintenance personnel
+- **MP - Media Protection** - Media access, media marking, media storage, media transport, media sanitization
+- **PE - Physical and Environmental** - Physical access authorizations, physical access control, monitoring physical access
+- **RA - Risk Assessment** - Security categorization, risk assessment, vulnerability scanning
+- **SA - System and Services Acquisition** - Allocation of resources, system development life cycle, acquisition process, information system documentation, security engineering principles
 
 **NIST Cybersecurity Framework 2.0 (CSF):**
 - **Govern (GV)**: Organizational context, risk management strategy, policies
@@ -316,7 +331,7 @@ The NIST module performs exhaustive security checks aligned with the National In
 - **Respond (RS)**: Incident management, analysis, mitigation, reporting
 - **Recover (RC)**: Recovery plan execution, communication
 
-**NIST 800-171 Rev 2**: Protection of Controlled Unclassified Information (CUI) in non-federal systems — 14 requirement families with 110 security requirements
+**NIST 800-171 Rev 2**: Protection of Controlled Unclassified Information (CUI) in non-federal systems - 14 requirement families with 110 security requirements
 
 ### Console Output
 
@@ -326,7 +341,7 @@ The NIST module performs exhaustive security checks aligned with the National In
 [Paste NIST module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -334,25 +349,25 @@ The NIST module performs exhaustive security checks aligned with the National In
 
 ### Description
 
-**File**: `modules/module_nsa.py`  
-**Checks**: 144  
-**Version**: 2.0  
+**File**: `modules/module_nsa.py`
+**Checks**: 144
+**Version**: 2.0
 
 The NSA module implements security checks based on the National Security Agency's cybersecurity guidance publications. NSA guidance represents some of the most rigorous security hardening standards available and is designed for enterprise-grade security in defense and critical infrastructure environments.
 
 **NSA Cybersecurity Guidance Areas:**
 
-- **SELinux/Mandatory Access Control (MAC)** — SELinux was originally developed by NSA as a mandatory access control mechanism for Linux. This section checks SELinux installation, enforcing mode, policy type (targeted/strict), boolean configurations, unconfined processes, port labeling, file context integrity, and policy module management. On Debian-based systems, equivalent AppArmor checks are performed.
+- **SELinux/Mandatory Access Control (MAC)** - SELinux was originally developed by NSA as a mandatory access control mechanism for Linux. This section checks SELinux installation, enforcing mode, policy type (targeted/strict), boolean configurations, unconfined processes, port labeling, file context integrity, and policy module management. On Debian-based systems, equivalent AppArmor checks are performed.
 
-- **Network Security Hardening** — Firewall policy enforcement, network segmentation, listening service minimization, IPv6 security controls, DNS security (DNSSEC readiness), network stack hardening (SYN cookies, reverse path filtering, ICMP restrictions, source routing disabled), TCP wrapper configuration, and wireless interface controls.
+- **Network Security Hardening** - Firewall policy enforcement, network segmentation, listening service minimization, IPv6 security controls, DNS security (DNSSEC readiness), network stack hardening (SYN cookies, reverse path filtering, ICMP restrictions, source routing disabled), TCP wrapper configuration, and wireless interface controls.
 
-- **Kernel Security Configuration** — ASLR enforcement, kernel pointer restriction, dmesg restriction, core dump controls, ptrace scope, kernel module loading controls, SysRq restrictions, unprivileged BPF and user namespaces, Yama LSM, and exec-shield where applicable.
+- **Kernel Security Configuration** - ASLR enforcement, kernel pointer restriction, dmesg restriction, core dump controls, ptrace scope, kernel module loading controls, SysRq restrictions, unprivileged BPF and user namespaces, Yama LSM, and exec-shield where applicable.
 
-- **System Hardening and Configuration** — GRUB bootloader password, single-user mode authentication, USB storage controls, removable media restrictions, unnecessary package removal, compiler access restrictions, cron/at access controls, MOTD/banner configuration, and automatic session termination.
+- **System Hardening and Configuration** - GRUB bootloader password, single-user mode authentication, USB storage controls, removable media restrictions, unnecessary package removal, compiler access restrictions, cron/at access controls, MOTD/banner configuration, and automatic session termination.
 
-- **Cryptographic Standards and Implementation** — FIPS 140-2/140-3 mode validation, TLS 1.2+ enforcement, strong cipher suite configuration, deprecated algorithm removal (RC4, DES, 3DES, MD5), SSH cryptographic algorithm hardening, certificate validation, and system-wide crypto policy enforcement (on distributions that support it).
+- **Cryptographic Standards and Implementation** - FIPS 140-2/140-3 mode validation, TLS 1.2+ enforcement, strong cipher suite configuration, deprecated algorithm removal (RC4, DES, 3DES, MD5), SSH cryptographic algorithm hardening, certificate validation, and system-wide crypto policy enforcement (on distributions that support it).
 
-- **Service and Application Security** — SSH hardening (root login, protocol version, key authentication, forwarding controls), NTP/chrony configuration, syslog security, mail transfer agent configuration, web server hardening indicators, and database access controls.
+- **Service and Application Security** - SSH hardening (root login, protocol version, key authentication, forwarding controls), NTP/chrony configuration, syslog security, mail transfer agent configuration, web server hardening indicators, and database access controls.
 
 **Key NSA Publications Referenced**: Security-Enhanced Linux (SELinux), NSA Linux Hardening Guidance, NSA Cybersecurity Technical Reports, System and Communications Protection Profile (SCPP), Commercial Solutions for Classified (CSfC)
 
@@ -364,7 +379,7 @@ The NSA module implements security checks based on the National Security Agency'
 [Paste NSA module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -372,25 +387,25 @@ The NSA module implements security checks based on the National Security Agency'
 
 ### Description
 
-**File**: `modules/module_stig.py`  
-**Checks**: 167  
-**Version**: 2.0  
+**File**: `modules/module_stig.py`
+**Checks**: 167
+**Version**: 2.0
 
 The STIG module implements compliance checks from the Defense Information Systems Agency (DISA) Security Technical Implementation Guides (STIGs). STIGs are mandatory configuration standards for DoD information systems and represent some of the most detailed and prescriptive security requirements available for Linux systems.
 
 **DISA STIG Coverage:**
 
-- **Access Control (AC)** — Account management, access enforcement, failed login handling, session controls, remote access restrictions, and privilege escalation controls. Checks for maximum concurrent sessions, account expiration, and inactive account disable.
+- **Access Control (AC)** - Account management, access enforcement, failed login handling, session controls, remote access restrictions, and privilege escalation controls. Checks for maximum concurrent sessions, account expiration, and inactive account disable.
 
-- **Audit and Accountability (AU)** — Comprehensive audit logging via auditd, including rules for privileged commands, file access, system call monitoring, identity changes, permission modifications, mount operations, file deletion events, login/logout tracking, and session initiation. Validates audit log storage capacity, retention policies, and response to audit processing failures.
+- **Audit and Accountability (AU)** - Comprehensive audit logging via auditd, including rules for privileged commands, file access, system call monitoring, identity changes, permission modifications, mount operations, file deletion events, login/logout tracking, and session initiation. Validates audit log storage capacity, retention policies, and response to audit processing failures.
 
-- **Identification and Authentication (IA)** — Password complexity requirements (minimum length 15 characters per STIG), password history (24 remembered), password aging (60-day maximum, 1-day minimum), PAM configuration for pam_pwquality and pam_faillock (3 attempts, 15-minute lockout), emergency account procedures, and authenticator protection.
+- **Identification and Authentication (IA)** - Password complexity requirements (minimum length 15 characters per STIG), password history (24 remembered), password aging (60-day maximum, 1-day minimum), PAM configuration for pam_pwquality and pam_faillock (3 attempts, 15-minute lockout), emergency account procedures, and authenticator protection.
 
-- **System and Information Integrity (SI)** — File integrity monitoring (AIDE), malware protection, security alert handling, flaw remediation processes, and software/firmware integrity verification.
+- **System and Information Integrity (SI)** - File integrity monitoring (AIDE), malware protection, security alert handling, flaw remediation processes, and software/firmware integrity verification.
 
-- **Configuration Management (CM)** — Baseline configuration enforcement, least functionality (unnecessary services disabled), configuration change control, and security impact analysis of changes.
+- **Configuration Management (CM)** - Baseline configuration enforcement, least functionality (unnecessary services disabled), configuration change control, and security impact analysis of changes.
 
-- **System and Communications Protection (SC)** — Boundary protection (firewall), transmission confidentiality (SSH, TLS), cryptographic protection (FIPS mode), session authenticity, and DNS security.
+- **System and Communications Protection (SC)** - Boundary protection (firewall), transmission confidentiality (SSH, TLS), cryptographic protection (FIPS mode), session authenticity, and DNS security.
 
 **STIG Severity Categories:**
 - **CAT I (High)**: Vulnerabilities that could directly result in loss of confidentiality, availability, or integrity. These must be remediated immediately.
@@ -409,7 +424,421 @@ The STIG module implements compliance checks from the Defense Information System
 [Paste STIG module console output here]
 ```
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
+
+---
+
+## ACSC Module
+
+### Description
+
+**File**: `modules/module_acsc.py`
+**Checks**: 46
+**Version**: 3.2
+
+The ACSC module audits Linux systems against Australian Cyber Security Centre
+guidance, focusing on Essential Eight Maturity Model levels 1-3 and ISM
+controls.
+
+**Coverage**:
+
+- Essential Eight strategies E8.1 through E8.8
+- Application allowlisting (AppArmor/SELinux/fapolicyd)
+- Patching applications and operating systems
+- User application hardening
+- Restricting administrative privileges
+- Multi-factor authentication
+- Regular backups
+- Information Security Manual (ISM) technical controls
+
+### Console Output
+
+```
+================================================================================
+ACSC Linux Security Audit - Essential Eight + ISM
+================================================================================
+
+[ACSC] Detecting OS family...
+[ACSC] OS family: debian (Ubuntu 24.04)
+
+[ACSC] Checking E8.1 - Application Control...
+[ACSC] Checking E8.2 - Patch Applications...
+[ACSC] Checking E8.3 - Patch Operating Systems...
+[ACSC] Checking E8.5 - User Application Hardening...
+[ACSC] Checking E8.6 - Restrict Administrative Privileges...
+[ACSC] Checking E8.7 - Multi-Factor Authentication...
+[ACSC] Checking E8.8 - Regular Backups...
+[ACSC] Checking ISM technical controls...
+
+[ACSC] Total Cybersecurity Audit Checks Executed: 46
+[ACSC] Audit Duration: 6.2 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_acsc.py
+sudo python3 linux_security_audit.py --modules acsc --html-report
+```
+
+---
+
+## CMMC Module
+
+### Description
+
+**File**: `modules/module_cmmc.py`
+**Checks**: 77
+**Version**: 3.2
+
+The CMMC module evaluates Linux systems against the DoD Cybersecurity Maturity
+Model Certification 2.0 framework, including Levels 1, 2, and 3.
+
+**Coverage**:
+
+- CMMC Level 1 - 17 basic safeguarding requirements (FAR 52.204-21)
+- CMMC Level 2 - 110 NIST SP 800-171 Rev 2 practices
+- CMMC Level 3 - NIST SP 800-172 enhanced security requirements
+- DFARS 252.204-7012 / 7019 / 7020 indicators
+- 14 control families: AC, AT, AU, CA, CM, IA, IR, MA, MP, PE, PS, RA, SC, SI
+
+### Console Output
+
+```
+================================================================================
+CMMC Linux Security Audit - 2.0 (L1, L2, L3)
+================================================================================
+
+[CMMC] Checking Level 1 - Basic Safeguarding (17 practices)...
+[CMMC] Checking Level 2 - NIST SP 800-171 Rev 2 (110 practices)...
+[CMMC] Checking Level 3 - NIST SP 800-172 enhanced...
+[CMMC] Checking DFARS 252.204-7012 CUI safeguarding...
+
+[CMMC] Total Cybersecurity Audit Checks Executed: 77
+[CMMC] Audit Duration: 9.8 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_cmmc.py
+sudo python3 linux_security_audit.py --modules cmmc,nist,stig
+```
+
+---
+
+## DistBaseline Module
+
+### Description
+
+**File**: `modules/module_distbaseline.py`
+**Checks**: 74 (distro-conditional)
+**Version**: 3.3
+
+The DistBaseline module performs distribution-aware hardening checks tailored
+to the specific Linux distribution family detected on the host.
+
+**Coverage**:
+
+- Mount option enforcement (nodev, nosuid, noexec)
+- systemd unit hardening (8 directives across critical services)
+- Boot security (UEFI Secure Boot, GRUB password)
+- Crypto policies system-wide
+- Kernel features (lockdown, IMA, sig_enforce)
+- Time synchronization with NTS
+- Per-distro extended (Debian, RHEL, SUSE, Arch)
+
+### Console Output
+
+```
+================================================================================
+Distribution Baseline Security Audit
+================================================================================
+
+[DistBaseline] Detecting OS family...
+[DistBaseline] OS family: debian (Ubuntu 24.04)
+
+[DistBaseline] Checking mount options...
+[DistBaseline] Checking systemd unit hardening...
+[DistBaseline] Checking boot security...
+[DistBaseline] Checking crypto policies...
+[DistBaseline] Checking kernel features...
+[DistBaseline] Checking time synchronization...
+[DistBaseline] Checking account security...
+[DistBaseline] Checking audit dispatcher...
+[DistBaseline] Checking Debian-specific extended...
+
+[DistBaseline] Total Cybersecurity Audit Checks Executed: 74
+[DistBaseline] Audit Duration: 7.5 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_distbaseline.py
+sudo python3 linux_security_audit.py --modules distbaseline,core,cis
+```
+
+---
+
+## EDR Module
+
+### Description
+
+**File**: `modules/module_edr.py`
+**Checks**: 76
+**Version**: 3.3
+
+The EDR module evaluates the host's Endpoint Detection and Response posture
+and MITRE ATT&CK technique coverage.
+
+**Coverage**:
+
+- EDR product detection (Microsoft Defender, CrowdStrike, SentinelOne, Falco,
+  Wazuh, osquery)
+- MITRE ATT&CK techniques: T1543, T1547, T1053, T1546, T1070, T1562
+- auditd ruleset depth for ATT&CK detection
+- eBPF and LSM capability detection
+- Process accounting (acct/psacct)
+- Container runtime visibility
+- Memory protection (ASLR, NX, stack canaries, ptrace_scope)
+
+### Console Output
+
+```
+================================================================================
+EDR Linux Security Audit - MITRE ATT&CK Coverage
+================================================================================
+
+[EDR] Checking EDR product presence...
+[EDR] Checking persistence detection (T1543, T1547, T1053, T1546)...
+[EDR] Checking process injection visibility...
+[EDR] Checking network behavior monitoring...
+[EDR] Checking container runtime visibility...
+[EDR] Checking anti-forensics resilience (T1070, T1562)...
+[EDR] Checking memory protection...
+[EDR] Checking process accounting...
+[EDR] Checking auditd ruleset depth...
+[EDR] Checking eBPF/LSM extended...
+
+[EDR] Total Cybersecurity Audit Checks Executed: 76
+[EDR] Audit Duration: 8.1 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_edr.py
+sudo python3 linux_security_audit.py --modules edr,nist,nsa
+```
+
+---
+
+## GDPR Module
+
+### Description
+
+**File**: `modules/module_gdpr.py`
+**Checks**: 54
+**Version**: 3.3
+
+The GDPR module audits Linux systems against EU GDPR (Regulation (EU)
+2016/679) technical and organizational measures.
+
+**Coverage**:
+
+- Article 5 - Principles relating to processing
+- Article 17 - Right to erasure
+- Article 25 - Data protection by design and by default
+- Article 30 - Records of processing activities
+- Article 32 - Security of processing
+- Article 33 - Breach notification
+- Article 44 - International transfers
+
+### Console Output
+
+```
+================================================================================
+GDPR Linux Security Audit - EU Regulation 2016/679
+================================================================================
+
+[GDPR] Checking Article 5 - Data Minimization...
+[GDPR] Checking Article 17 - Right to Erasure...
+[GDPR] Checking Article 25 - Privacy by Design...
+[GDPR] Checking Article 30 - Records of Processing...
+[GDPR] Checking Article 32 - Security of Processing...
+[GDPR] Checking Article 33 - Breach Notification...
+[GDPR] Checking Article 44 - International Transfers...
+
+[GDPR] Total Cybersecurity Audit Checks Executed: 54
+[GDPR] Audit Duration: 6.3 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_gdpr.py
+sudo python3 linux_security_audit.py --modules gdpr,iso27001,enisa
+```
+
+---
+
+## HIPAA Module
+
+### Description
+
+**File**: `modules/module_hipaa.py`
+**Checks**: 89
+**Version**: 3.3
+
+The HIPAA module audits Linux systems against the HIPAA Security Rule
+(45 CFR Part 164) technical, administrative, and physical safeguards.
+
+**Coverage**:
+
+- 164.308 Administrative Safeguards
+- 164.310 Physical Safeguards
+- 164.312 Technical Safeguards
+- 164.314 Organizational Requirements
+- 164.316 Documentation Requirements
+- 164.402-414 Breach Notification Rule
+
+### Console Output
+
+```
+================================================================================
+HIPAA Linux Security Audit - 45 CFR Part 164
+================================================================================
+
+[HIPAA] Checking 164.308 Administrative Safeguards...
+[HIPAA] Checking 164.310 Physical Safeguards...
+[HIPAA] Checking 164.312 Technical Safeguards...
+[HIPAA] Checking 164.314 Organizational Requirements...
+[HIPAA] Checking 164.316 Documentation Requirements...
+[HIPAA] Checking 164.402-414 Breach Notification...
+
+[HIPAA] Total Cybersecurity Audit Checks Executed: 89
+[HIPAA] Audit Duration: 9.4 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_hipaa.py
+sudo python3 linux_security_audit.py --modules hipaa,nist,iso27001,cis
+```
+
+---
+
+## PCI Module
+
+### Description
+
+**File**: `modules/module_pci.py`
+**Checks**: 63
+**Version**: 3.3
+
+The PCI module audits Linux systems against PCI DSS v4.0, the data security
+standard for organizations handling cardholder data.
+
+**Coverage**:
+
+- Req 1 - Network security controls
+- Req 2 - Secure configurations
+- Req 3 - Stored account data protection (LUKS, FIPS)
+- Req 4 - Strong cryptography in transit (TLS 1.2+)
+- Req 5 - Anti-malware
+- Req 6 - Secure systems and software
+- Req 7 - Access control by need-to-know
+- Req 8 - Identify and authenticate access (MFA, faillock)
+- Req 9 - Physical access (USB controls)
+- Req 10 - Logging and monitoring (auditd, remote forwarding)
+- Req 11 - Security testing (vulnerability scanners, FIM)
+- Req 12 - Information security policy
+
+### Console Output
+
+```
+================================================================================
+PCI DSS Linux Security Audit - v4.0
+================================================================================
+
+[PCI] Checking Requirement 1 - Network Security Controls...
+[PCI] Checking Requirement 2 - Secure Configurations...
+[PCI] Checking Requirement 3 - Stored Account Data...
+[PCI] Checking Requirement 4 - Strong Cryptography in Transit...
+[PCI] Checking Requirement 5 - Protect from Malware...
+[PCI] Checking Requirement 6 - Secure Systems and Software...
+[PCI] Checking Requirement 7 - Access Control...
+[PCI] Checking Requirement 8 - User Identification and Authentication...
+[PCI] Checking Requirement 9 - Physical Access...
+[PCI] Checking Requirement 10 - Logging and Monitoring...
+[PCI] Checking Requirement 11 - Security Testing...
+[PCI] Checking Requirement 12 - Security Policy...
+
+[PCI] Total Cybersecurity Audit Checks Executed: 63
+[PCI] Audit Duration: 7.1 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_pci.py
+sudo python3 linux_security_audit.py --modules pci,cis,nist,stig
+```
+
+---
+
+## SOC2 Module
+
+### Description
+
+**File**: `modules/module_soc2.py`
+**Checks**: 76
+**Version**: 3.3
+
+The SOC2 module audits Linux systems against AICPA Trust Services Criteria
+used in SOC 2 Type II audits.
+
+**Coverage**:
+
+- Common Criteria (Security): CC1 through CC9
+- Availability principle (A1)
+- Confidentiality principle (C1)
+- Processing Integrity principle (PI)
+- Privacy principle (P)
+
+### Console Output
+
+```
+================================================================================
+SOC 2 Linux Security Audit - Trust Services Criteria
+================================================================================
+
+[SOC2] Checking CC1 - Control Environment...
+[SOC2] Checking CC2 - Communication and Information...
+[SOC2] Checking CC3 - Risk Assessment...
+[SOC2] Checking CC4 - Monitoring Activities...
+[SOC2] Checking CC5 - Control Activities...
+[SOC2] Checking CC6 - Logical and Physical Access Controls...
+[SOC2] Checking CC7 - System Operations...
+[SOC2] Checking CC8 - Change Management...
+[SOC2] Checking CC9 - Risk Mitigation...
+[SOC2] Checking A1 - Availability...
+[SOC2] Checking C1 - Confidentiality...
+[SOC2] Checking PI - Processing Integrity...
+[SOC2] Checking P - Privacy...
+
+[SOC2] Total Cybersecurity Audit Checks Executed: 76
+[SOC2] Audit Duration: 8.2 seconds
+```
+
+### Example Usage
+
+```bash
+sudo python3 modules/module_soc2.py
+sudo python3 linux_security_audit.py --modules soc2,iso27001,nist
+```
 
 ---
 
@@ -417,7 +846,7 @@ The STIG module implements compliance checks from the Defense Information System
 
 ### Overview
 
-The interactive HTML report is the primary output format for the Linux Security Audit tool. Version 2.0 features a complete rewrite with 18+ interactive capabilities. The report is fully self-contained (no external dependencies) and can be opened in any modern browser.
+The interactive HTML report is the primary output format for the Linux Security Audit tool. Originally introduced in v2.0 and extended through v3.7 with 20+ interactive capabilities (including v3.7 Module Summary tiles + Top Priority Findings). The report is fully self-contained (no external dependencies) and can be opened in any modern browser.
 
 ### Report Features
 
@@ -452,19 +881,19 @@ The interactive HTML report is the primary output format for the Linux Security 
 > 5. Reference it here with: `![HTML Report Example](html-report-example.png)`
 
 ```
-[Screenshot placeholder — add HTML report screenshot here]
+[Screenshot placeholder - add HTML report screenshot here]
 ```
 
 ### Report Sample (HTML Source)
 
 > **Note on GitHub Wiki HTML rendering**: GitHub wikis sanitize HTML content for security, so an embedded HTML report will not render interactively within the wiki page itself. The recommended approaches for sharing the report are:
 >
-> 1. **Screenshot** (above) — Best for visual preview within the wiki
-> 2. **Download link** — Host the HTML file in the repository's `assets/` or `examples/` directory and link to it:
+> 1. **Screenshot** (above) - Best for visual preview within the wiki
+> 2. **Download link** - Host the HTML file in the repository's `assets/` or `examples/` directory and link to it:
 >    ```
 >    [Download Example HTML Report](https://github.com/Sandler73/Linux-Security-Audit-Project/raw/main/assets/example-report.html)
 >    ```
-> 3. **GitHub Pages** — If GitHub Pages is enabled, the report can be viewed live at:
+> 3. **GitHub Pages** - If GitHub Pages is enabled, the report can be viewed live at:
 >    ```
 >    https://sandler73.github.io/Linux-Security-Audit-Project/example-report.html
 >    ```
@@ -485,7 +914,7 @@ The interactive HTML report is the primary output format for the Linux Security 
 
 </details>
 
-[↑ Back to Module Quick Reference](#module-quick-reference)
+[^ Back to Module Quick Reference](#module-quick-reference)
 
 ---
 
@@ -513,12 +942,12 @@ sudo python3 linux_security_audit.py -m NSA --verbose
 sudo python3 linux_security_audit.py -m STIG --verbose
 
 # Run full audit with all modules
-sudo python3 linux_security_audit.py --verbose --profile
+sudo python3 linux_security_audit.py --verbose --perf-profile
 
 # Run with parallel execution
-sudo python3 linux_security_audit.py --parallel --workers 4 --profile
+sudo python3 linux_security_audit.py --parallel --workers 4 --perf-profile
 ```
 
 ---
 
-[← Back to Output Reference](Output-Reference) | [Home](Home) | [Next: Module Documentation →](Module-Documentation)
+[<- Back to Output Reference](Output-Reference) | [Home](Home) | [Next: Module Documentation ->](Module-Documentation)
