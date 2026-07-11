@@ -92,7 +92,7 @@ This runs the Core security module and displays results directly in the console.
 
 ### Complete Audit (Root)
 
-For a comprehensive security assessment with full capabilities:
+For a security assessment with full capabilities:
 
 ```bash
 sudo python3 linux_security_audit.py
