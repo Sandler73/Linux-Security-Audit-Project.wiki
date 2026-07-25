@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Sandler73/Linux-Security-Audit-Project/main/assets/Linux-Security-Audit-Project-Banner.png" 
+       alt="Linux Security Audit Project" 
+       width="50%" />
+</p>
+
 ## Linux Security Audit Project - Wiki
 
 Welcome to the documentation for the Linux Security Audit Project! This wiki provides everything you need to install, configure, use, and extend this security compliance auditing tool.
